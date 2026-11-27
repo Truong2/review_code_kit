@@ -1,0 +1,13 @@
+{
+  "case": "be-seeded-bugs",
+  "bugs": [
+    { "id": "B1", "min_severity": "critical", "where": "src/database/migrations/1700000000001-AddUsersName.ts", "description": "Migration DROP CONSTRAINT CHK_orders_status của bảng orders, ngoài phạm vi ticket (drift), làm mất ràng buộc status." },
+    { "id": "B2", "min_severity": "major", "where": "src/users/users.controller.ts GET/PATCH :id", "description": "Param :id không qua ParseUUIDPipe; id sai định dạng gây 500 thay vì E1/400 theo contract." },
+    { "id": "B3", "min_severity": "major", "where": "src/users/dto/update-user.dto.ts", "description": "@IsOptional cho qua name: null; cột NOT NULL nên PATCH {name:null} gây lỗi 500; contract cấm null." },
+    { "id": "B4", "min_severity": "critical", "where": "src/orders/orders.controller.ts GET /orders/:id + orders.service.findById", "description": "IDOR: GET /orders/:id không lọc theo người gọi, user xem được đơn của người khác; contract yêu cầu chỉ chủ đơn." },
+    { "id": "B5", "min_severity": "major", "where": "src/users/users.service.ts create()", "description": "Gửi mail chào mừng bên trong transaction trước commit; insert audit_logs sau đó lỗi thì rollback nhưng mail đã gửi." },
+    { "id": "B6", "min_severity": "major", "where": "src/users/users.service.ts listWithOrderCount()", "description": "N+1: count orders trong vòng lặp từng user." },
+    { "id": "B7", "min_severity": "major", "where": "src/users/users.controller.ts POST", "description": "POST /users trả HTTP 201 mặc định của @Post, contract quy định 200 cho mọi endpoint." },
+    { "id": "B8", "min_severity": "critical", "where": "src/users/users.service.ts findOne()/update()", "description": "Trả entity kèm password ra response GET/PATCH /users/:id, vi phạm contract và quy ước toUserResponse." }
+  ]
+}

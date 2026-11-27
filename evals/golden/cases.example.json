@@ -1,0 +1,17 @@
+{
+  "cases": [
+    {
+      "name": "example-week2",
+      "base": "intern/someone",
+      "head": "abc1234",
+      "mode": "intern",
+      "depth": "standard",
+      "env_file": ".env",
+      "add_dirs": ["D:/path/to/baseline-docs"],
+      "expected": [
+        { "code": "🔴-1", "severity": "critical", "title": "Migration xoá FK/CHECK của bảng khác", "description": "Migration CreateX chứa DROP CONSTRAINT của bảng không liên quan (drift do generate)" },
+        { "code": "🟠-1", "severity": "major", "title": "Thiếu ParseUUIDPipe", "description": ":id sai định dạng gây 500" }
+      ]
+    }
+  ]
+}

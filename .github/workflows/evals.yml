@@ -1,0 +1,43 @@
+# Eval hành vi của plugin rv (tốn API). Chạy thủ công trên Linux vì `claude plugin eval`
+# cần sandbox (bubblewrap) để cấp Bash cho phiên review.
+name: evals
+
+on:
+  workflow_dispatch:
+    inputs:
+      profile:
+        description: "smoke | gate | full"
+        default: smoke
+      case:
+        description: "Tên case (để trống = theo profile)"
+        default: ""
+
+jobs:
+  evals:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Cài sandbox + Claude Code
+        run: |
+          sudo apt-get update && sudo apt-get install -y bubblewrap socat
+          npm install -g @anthropic-ai/claude-code
+      - name: Unit test trước (rẻ)
+        run: node --test "tests/*.test.mjs"
+      - name: Eval
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          ARGS=""
+          if [ -n "${{ inputs.case }}" ]; then ARGS="--case ${{ inputs.case }}"; fi
+          node evals/run.mjs "${{ inputs.profile }}" $ARGS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rv-evals-${{ inputs.profile }}
+          path: |
+            evals/results/
+            evals/baselines/

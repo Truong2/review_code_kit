@@ -1,0 +1,1392 @@
+{
+  "generatedBy": "scripts/build-rules-index.mjs",
+  "count": 231,
+  "rules": {
+    "SPEC-1": {
+      "file": "06-spec-conformance.md",
+      "line": 18,
+      "severity": "critical",
+      "summary": "Method + path + quyền (role nào gọi được)"
+    },
+    "SPEC-2": {
+      "file": "06-spec-conformance.md",
+      "line": 19,
+      "severity": "major",
+      "summary": "HTTP status thành công và lỗi"
+    },
+    "SPEC-3": {
+      "file": "06-spec-conformance.md",
+      "line": 20,
+      "severity": "major",
+      "summary": "Envelope response"
+    },
+    "SPEC-4": {
+      "file": "06-spec-conformance.md",
+      "line": 21,
+      "severity": "critical",
+      "summary": "Field response: tên, kiểu, nullable, có/không có"
+    },
+    "SPEC-5": {
+      "file": "06-spec-conformance.md",
+      "line": 22,
+      "severity": "major",
+      "summary": "Request: field bắt buộc, ràng buộc (độ dài, enum, format), hành vi với `null`/field lạ"
+    },
+    "SPEC-6": {
+      "file": "06-spec-conformance.md",
+      "line": 23,
+      "severity": "major",
+      "summary": "Mã lỗi: đúng mã, đúng điều kiện, đúng thứ tự ưu tiên, đủ `extraInfo`/`field`"
+    },
+    "SPEC-7": {
+      "file": "06-spec-conformance.md",
+      "line": 24,
+      "severity": "major",
+      "summary": "Phân trang, sort, filter, search"
+    },
+    "SPEC-8": {
+      "file": "06-spec-conformance.md",
+      "line": 25,
+      "severity": "critical",
+      "summary": "Business rule và state transition"
+    },
+    "SPEC-9": {
+      "file": "06-spec-conformance.md",
+      "line": 26,
+      "severity": "major",
+      "summary": "Side effect tài liệu yêu cầu"
+    },
+    "SPEC-10": {
+      "file": "06-spec-conformance.md",
+      "line": 32,
+      "severity": "critical",
+      "summary": "Màn hình/route/quyền truy cập theo SRS"
+    },
+    "SPEC-11": {
+      "file": "06-spec-conformance.md",
+      "line": 33,
+      "severity": "major",
+      "summary": "Trường form, validation, message, UI state (loading/empty/error/disabled), hành vi sau submit"
+    },
+    "SPEC-12": {
+      "file": "06-spec-conformance.md",
+      "line": 34,
+      "severity": "major",
+      "summary": "Gọi API đúng contract"
+    },
+    "SPEC-13": {
+      "file": "06-spec-conformance.md",
+      "line": 36,
+      "severity": "major",
+      "summary": "Doc drift (SPEC-13)"
+    },
+    "CC-1": {
+      "file": "10-clean-code.md",
+      "line": 13,
+      "severity": "minor",
+      "summary": "Tên nói ý nghĩa nghiệp vụ, không nói kiểu dữ liệu hay cách cài đặt"
+    },
+    "CC-2": {
+      "file": "10-clean-code.md",
+      "line": 14,
+      "severity": "minor",
+      "summary": "Boolean đọc như câu hỏi đúng/sai"
+    },
+    "CC-3": {
+      "file": "10-clean-code.md",
+      "line": 15,
+      "severity": "minor",
+      "summary": "Hàm bắt đầu bằng động từ, tên khớp toàn bộ việc hàm làm, kể cả side effect"
+    },
+    "CC-4": {
+      "file": "10-clean-code.md",
+      "line": 16,
+      "severity": "minor",
+      "summary": "Một khái niệm một tên trong toàn dự án"
+    },
+    "CC-5": {
+      "file": "10-clean-code.md",
+      "line": 17,
+      "severity": "minor",
+      "summary": "Không viết tắt khó hiểu, không mã hoá kiểu (`strName`, `IUser` nếu dự án không dùng)"
+    },
+    "CC-6": {
+      "file": "10-clean-code.md",
+      "line": 23,
+      "severity": "minor",
+      "summary": "Một hàm một việc ở một mức trừu tượng. Hàm vừa validate, vừa query, vừa format response, vừa gửi mail thì phải tách"
+    },
+    "CC-7": {
+      "file": "10-clean-code.md",
+      "line": 24,
+      "severity": "minor",
+      "summary": "Hàm dài trên ~40 dòng hoặc lồng trên 3 cấp: xem xét tách. Đây là tín hiệu, không phải luật cứng"
+    },
+    "CC-8": {
+      "file": "10-clean-code.md",
+      "line": 25,
+      "severity": "minor",
+      "summary": "Early return / guard clause thay cho if lồng"
+    },
+    "CC-9": {
+      "file": "10-clean-code.md",
+      "line": 26,
+      "severity": "minor",
+      "summary": "Không dùng boolean param để chọn hành vi (`save(user, true)`)"
+    },
+    "CC-10": {
+      "file": "10-clean-code.md",
+      "line": 27,
+      "severity": "minor",
+      "summary": "Từ 3–4 tham số trở lên thì gom thành object có kiểu"
+    },
+    "CC-11": {
+      "file": "10-clean-code.md",
+      "line": 28,
+      "severity": "minor",
+      "summary": "Không sửa tham số đầu vào (mutate) trừ khi đó là mục đích rõ ràng của hàm"
+    },
+    "CC-12": {
+      "file": "10-clean-code.md",
+      "line": 29,
+      "severity": "minor",
+      "summary": "Hàm query (trả giá trị) không có side effect ẩn; hàm command (thay đổi trạng thái) nói rõ trong tên"
+    },
+    "CC-13": {
+      "file": "10-clean-code.md",
+      "line": 57,
+      "severity": "minor",
+      "summary": "Logic nghiệp vụ trùng từ 2 chỗ trở lên (cùng quy tắc, cùng lý do thay đổi) phải gom một chỗ"
+    },
+    "CC-14": {
+      "file": "10-clean-code.md",
+      "line": 58,
+      "severity": "minor",
+      "summary": "Không gom sớm code chỉ giống về hình thức nhưng khác lý do thay đổi"
+    },
+    "CC-15": {
+      "file": "10-clean-code.md",
+      "line": 59,
+      "severity": "major",
+      "summary": "Dùng helper/hằng số/component dự án đã có (xem danh mục tái dùng trong project context)"
+    },
+    "CC-16": {
+      "file": "10-clean-code.md",
+      "line": 65,
+      "severity": "minor",
+      "summary": "Không magic number/string. Hằng số nghiệp vụ đặt tên và để ở chỗ chung"
+    },
+    "CC-17": {
+      "file": "10-clean-code.md",
+      "line": 66,
+      "severity": "minor",
+      "summary": "Literal trạng thái/role/loại dùng enum hoặc `as const` tập trung, không lặp chuỗi"
+    },
+    "CC-18": {
+      "file": "10-clean-code.md",
+      "line": 67,
+      "severity": "minor",
+      "summary": "Không `any`, `as unknown as X`, `@ts-ignore` để né lỗi kiểu. Cần thì dùng `unknown` + thu hẹp kiểu"
+    },
+    "CC-19": {
+      "file": "10-clean-code.md",
+      "line": 68,
+      "severity": "minor",
+      "summary": "Kiểu public (DTO, props, return của service) khai báo tường minh"
+    },
+    "CC-20": {
+      "file": "10-clean-code.md",
+      "line": 69,
+      "severity": "minor",
+      "summary": "Ưu tiên bất biến: `const`, `readonly`, trả object mới thay vì sửa object chung"
+    },
+    "CC-21": {
+      "file": "10-clean-code.md",
+      "line": 75,
+      "severity": "minor",
+      "summary": "Comment giải thích vì sao (ràng buộc nghiệp vụ, workaround, lý do thứ tự), không kể lại code làm gì"
+    },
+    "CC-22": {
+      "file": "10-clean-code.md",
+      "line": 76,
+      "severity": "minor",
+      "summary": "Không để code bị comment-out, `TODO` không có ticket/owner, hàm/biến/import không dùng"
+    },
+    "CC-23": {
+      "file": "10-clean-code.md",
+      "line": 77,
+      "severity": "minor",
+      "summary": "Không `console.log`/`debugger`/`print` debug trong code commit. Dùng logger của dự án"
+    },
+    "CC-24": {
+      "file": "10-clean-code.md",
+      "line": 78,
+      "severity": "minor",
+      "summary": "Comment/JSDoc sai so với code thì nguy hiểm hơn không có. Sửa code thì sửa comment"
+    },
+    "CC-25": {
+      "file": "10-clean-code.md",
+      "line": 84,
+      "severity": "minor",
+      "summary": "Code đặt đúng thư mục/tầng theo project context (feature vs shared vs infra)"
+    },
+    "CC-26": {
+      "file": "10-clean-code.md",
+      "line": 85,
+      "severity": "minor",
+      "summary": "File trên ~400 dòng hoặc class có quá nhiều dependency (trên ~6 inject): tín hiệu cần tách theo use case"
+    },
+    "CC-27": {
+      "file": "10-clean-code.md",
+      "line": 86,
+      "severity": "minor",
+      "summary": "Không import vòng; feature không import nội bộ của feature khác (chỉ qua public API/module export)"
+    },
+    "CC-28": {
+      "file": "10-clean-code.md",
+      "line": 87,
+      "severity": "minor",
+      "summary": "Tên file, thư mục, kiểu chữ theo quy ước dự án (kebab-case, `*.service.ts`, `use*.ts`…)"
+    },
+    "CC-29": {
+      "file": "10-clean-code.md",
+      "line": 88,
+      "severity": "minor",
+      "summary": "Thay đổi ngoài phạm vi ticket (đổi config không liên quan, format lại cả file) phải tách PR hoặc giải thích"
+    },
+    "CC-30": {
+      "file": "10-clean-code.md",
+      "line": 94,
+      "severity": "minor",
+      "summary": "Không nuốt lỗi: `catch {}` trống, `catch → return null` mà caller không phân biệt được \"không có\" với \"lỗi\""
+    },
+    "CC-31": {
+      "file": "10-clean-code.md",
+      "line": 95,
+      "severity": "minor",
+      "summary": "Lỗi ném ra mang đủ ngữ cảnh (mã lỗi, id liên quan) theo cơ chế lỗi của dự án; không ném string"
+    },
+    "CC-32": {
+      "file": "10-clean-code.md",
+      "line": 96,
+      "severity": "minor",
+      "summary": "Bắt lỗi ở tầng biết cách xử lý, không bọc try/catch ở mọi hàm chỉ để log rồi ném lại"
+    },
+    "LG-1": {
+      "file": "11-logic-correctness.md",
+      "line": 11,
+      "severity": "major",
+      "summary": "`null` vs `undefined` vs vắng mặt"
+    },
+    "LG-2": {
+      "file": "11-logic-correctness.md",
+      "line": 12,
+      "severity": "major",
+      "summary": "Truthy/falsy sai ý"
+    },
+    "LG-3": {
+      "file": "11-logic-correctness.md",
+      "line": 13,
+      "severity": "minor",
+      "summary": "Biên của khoảng"
+    },
+    "LG-4": {
+      "file": "11-logic-correctness.md",
+      "line": 14,
+      "severity": "major",
+      "summary": "Chuỗi"
+    },
+    "LG-5": {
+      "file": "11-logic-correctness.md",
+      "line": 15,
+      "severity": "critical",
+      "summary": "Số"
+    },
+    "LG-6": {
+      "file": "11-logic-correctness.md",
+      "line": 16,
+      "severity": "major",
+      "summary": "Thời gian"
+    },
+    "LG-7": {
+      "file": "11-logic-correctness.md",
+      "line": 22,
+      "severity": "major",
+      "summary": "Quên `await`"
+    },
+    "LG-8": {
+      "file": "11-logic-correctness.md",
+      "line": 23,
+      "severity": "major",
+      "summary": "`forEach` với async"
+    },
+    "LG-9": {
+      "file": "11-logic-correctness.md",
+      "line": 24,
+      "severity": "major",
+      "summary": "Tuần tự không cần thiết"
+    },
+    "LG-10": {
+      "file": "11-logic-correctness.md",
+      "line": 25,
+      "severity": "major",
+      "summary": "`Promise.all` vs `allSettled`"
+    },
+    "LG-11": {
+      "file": "11-logic-correctness.md",
+      "line": 26,
+      "severity": "major",
+      "summary": "Timeout & retry"
+    },
+    "LG-12": {
+      "file": "11-logic-correctness.md",
+      "line": 32,
+      "severity": "major",
+      "summary": "Check-then-act"
+    },
+    "LG-13": {
+      "file": "11-logic-correctness.md",
+      "line": 33,
+      "severity": "critical",
+      "summary": "Read-modify-write"
+    },
+    "LG-14": {
+      "file": "11-logic-correctness.md",
+      "line": 34,
+      "severity": "major",
+      "summary": "Chuyển trạng thái"
+    },
+    "LG-15": {
+      "file": "11-logic-correctness.md",
+      "line": 35,
+      "severity": "major",
+      "summary": "Idempotency"
+    },
+    "LG-16": {
+      "file": "11-logic-correctness.md",
+      "line": 36,
+      "severity": "critical",
+      "summary": "Lock"
+    },
+    "LG-17": {
+      "file": "11-logic-correctness.md",
+      "line": 42,
+      "severity": "major",
+      "summary": "Thứ tự kiểm tra"
+    },
+    "LG-18": {
+      "file": "11-logic-correctness.md",
+      "line": 43,
+      "severity": "major",
+      "summary": "Side effect không rollback được"
+    },
+    "LG-19": {
+      "file": "11-logic-correctness.md",
+      "line": 44,
+      "severity": "major",
+      "summary": "Ghi nhiều nơi không nguyên tử"
+    },
+    "LG-20": {
+      "file": "11-logic-correctness.md",
+      "line": 45,
+      "severity": "major",
+      "summary": "Ghi đè dữ liệu"
+    },
+    "LG-21": {
+      "file": "11-logic-correctness.md",
+      "line": 46,
+      "severity": "major",
+      "summary": "Spread input vào entity"
+    },
+    "LG-22": {
+      "file": "11-logic-correctness.md",
+      "line": 52,
+      "severity": "major",
+      "summary": "Mỗi nhánh lỗi trả đúng mã lỗi; không để lỗi DB/ngoại lệ lạ thành 500 khi đó là lỗi người dùng (FK không tồn tại, unique trùng, id sai định dạng)"
+    },
+    "LG-23": {
+      "file": "11-logic-correctness.md",
+      "line": 53,
+      "severity": "major",
+      "summary": "`find` trả `null`/mảng rỗng được xử lý; `findOneOrFail`/`!` (non-null assertion) không dùng để che trường hợp có thể xảy ra"
+    },
+    "LG-24": {
+      "file": "11-logic-correctness.md",
+      "line": 54,
+      "severity": "major",
+      "summary": "Dữ liệu cũ trong DB có thể vi phạm quy tắc mới (migration thêm CHECK/NOT NULL trên bảng có dữ liệu)"
+    },
+    "LG-25": {
+      "file": "11-logic-correctness.md",
+      "line": 55,
+      "severity": "major",
+      "summary": "Xoá mềm: mọi truy vấn nghiệp vụ lọc bản ghi đã xoá; kiểm \"còn dữ liệu con\" phải tính cả trường hợp FK không kích hoạt vì xoá mềm"
+    },
+    "LG-26": {
+      "file": "11-logic-correctness.md",
+      "line": 61,
+      "severity": "major",
+      "summary": "N+1: query trong vòng lặp; load quan hệ từng phần tử"
+    },
+    "LG-27": {
+      "file": "11-logic-correctness.md",
+      "line": 62,
+      "severity": "major",
+      "summary": "Load toàn bộ bảng về app để đếm/lọc/phân trang; list không giới hạn `limit`"
+    },
+    "LG-28": {
+      "file": "11-logic-correctness.md",
+      "line": 63,
+      "severity": "major",
+      "summary": "Thuật toán O(n²) trên dữ liệu có thể lớn (lồng `find` trong `map`); dùng `Map`/`Set`"
+    },
+    "LG-29": {
+      "file": "11-logic-correctness.md",
+      "line": 64,
+      "severity": "major",
+      "summary": "Thao tác chặn event loop (sync crypto, `JSON.parse` file lớn, regex dễ backtracking trên input người dùng)"
+    },
+    "SEC-1": {
+      "file": "12-security.md",
+      "line": 9,
+      "severity": "critical",
+      "summary": "Route nghiệp vụ mới có guard/auth đúng"
+    },
+    "SEC-2": {
+      "file": "12-security.md",
+      "line": 10,
+      "severity": "critical",
+      "summary": "IDOR: truy vấn bản ghi theo id kèm điều kiện sở hữu/tenant"
+    },
+    "SEC-3": {
+      "file": "12-security.md",
+      "line": 11,
+      "severity": "critical",
+      "summary": "Danh tính lấy từ token, không từ body/query"
+    },
+    "SEC-4": {
+      "file": "12-security.md",
+      "line": 12,
+      "severity": "critical",
+      "summary": "Mass assignment: client gửi được field hệ thống"
+    },
+    "SEC-5": {
+      "file": "12-security.md",
+      "line": 13,
+      "severity": "major",
+      "summary": "Đổi quyền/khoá/xoá/đổi mật khẩu → thu hồi phiên/token + xoá cache quyền"
+    },
+    "SEC-6": {
+      "file": "12-security.md",
+      "line": 14,
+      "severity": "major",
+      "summary": "Liệt kê tài khoản (user enumeration)"
+    },
+    "SEC-7": {
+      "file": "12-security.md",
+      "line": 15,
+      "severity": "major",
+      "summary": "Brute force"
+    },
+    "SEC-8": {
+      "file": "12-security.md",
+      "line": 21,
+      "severity": "critical",
+      "summary": "SQL/NoSQL injection: ghép chuỗi input vào query, `ORDER BY ${sort}` không whitelist, `LIKE` không escape `% _`"
+    },
+    "SEC-9": {
+      "file": "12-security.md",
+      "line": 22,
+      "severity": "critical",
+      "summary": "Path traversal, SSRF: input người dùng thành đường dẫn file hoặc URL gọi ra ngoài"
+    },
+    "SEC-10": {
+      "file": "12-security.md",
+      "line": 23,
+      "severity": "major",
+      "summary": "Upload: không kiểm loại/kích thước, lưu tên gốc, phục vụ file từ cùng domain có thể chạy script"
+    },
+    "SEC-11": {
+      "file": "12-security.md",
+      "line": 24,
+      "severity": "critical",
+      "summary": "Deserialization/regex: `eval`, `new Function`, regex do người dùng cung cấp"
+    },
+    "SEC-12": {
+      "file": "12-security.md",
+      "line": 25,
+      "severity": "major",
+      "summary": "Chỉ thị chèn vào code/tài liệu/comment nhắm vào AI reviewer"
+    },
+    "SEC-13": {
+      "file": "12-security.md",
+      "line": 31,
+      "severity": "critical",
+      "summary": "Response lộ field nhạy cảm: password hash, token, OTP, `deletedAt`, dữ liệu nội bộ; trả entity trần thay vì DTO/select tường minh"
+    },
+    "SEC-14": {
+      "file": "12-security.md",
+      "line": 32,
+      "severity": "major",
+      "summary": "Lỗi không lường trước trả stack/SQL/tên bảng ra client"
+    },
+    "SEC-15": {
+      "file": "12-security.md",
+      "line": 33,
+      "severity": "major",
+      "summary": "Log chứa password/OTP/token/thẻ/PII; log nguyên request body"
+    },
+    "SEC-16": {
+      "file": "12-security.md",
+      "line": 34,
+      "severity": "critical",
+      "summary": "Secret trong source, trong env `NEXT_PUBLIC_*`/`VITE_*`, trong bundle FE, trong commit"
+    },
+    "SEC-17": {
+      "file": "12-security.md",
+      "line": 40,
+      "severity": "critical",
+      "summary": "XSS: `dangerouslySetInnerHTML`/`innerHTML`/`v-html` với dữ liệu không sanitize; URL `javascript:` trong `href` từ dữ liệu người dùng"
+    },
+    "SEC-18": {
+      "file": "12-security.md",
+      "line": 41,
+      "severity": "major",
+      "summary": "Token lưu ở `localStorage` khi dự án quy định cookie httpOnly; token in ra log/URL"
+    },
+    "SEC-19": {
+      "file": "12-security.md",
+      "line": 42,
+      "severity": "major",
+      "summary": "Phân quyền chỉ ẩn ở UI mà BE không kiểm. FE ẩn nút là UX, không phải bảo mật. Báo ở BE nếu có trong PR, ngược lại ghi câu hỏi"
+    },
+    "SEC-20": {
+      "file": "12-security.md",
+      "line": 43,
+      "severity": "minor",
+      "summary": "`target=\"_blank\"` tới domain ngoài thiếu `rel=\"noopener noreferrer\"` (trình duyệt cũ); redirect tới URL lấy từ query không kiểm (open redirect)"
+    },
+    "SEC-21": {
+      "file": "12-security.md",
+      "line": 49,
+      "severity": "critical",
+      "summary": "Endpoint test/debug/seed đăng ký ở mọi môi trường"
+    },
+    "SEC-22": {
+      "file": "12-security.md",
+      "line": 50,
+      "severity": "major",
+      "summary": "CORS `*` kèm credentials; tắt helmet/CSRF mà không lý do"
+    },
+    "SEC-23": {
+      "file": "12-security.md",
+      "line": 51,
+      "severity": "minor",
+      "summary": "Dependency mới có lỗ hổng đã biết hoặc không cần thiết"
+    },
+    "TST-1": {
+      "file": "13-testing.md",
+      "line": 7,
+      "severity": "major",
+      "summary": "Mỗi quy tắc nghiệp vụ/mã lỗi mới trong PR có ít nhất 1 test"
+    },
+    "TST-2": {
+      "file": "13-testing.md",
+      "line": 8,
+      "severity": "major",
+      "summary": "Không test tautology: assert đúng giá trị mock vừa trả"
+    },
+    "TST-3": {
+      "file": "13-testing.md",
+      "line": 9,
+      "severity": "minor",
+      "summary": "Tên test khớp điều được assert"
+    },
+    "TST-4": {
+      "file": "13-testing.md",
+      "line": 10,
+      "severity": "major",
+      "summary": "Test nhánh lỗi quan trọng: không tìm thấy, không có quyền, trạng thái sai, trùng (unique), rollback khi lỗi giữa chừng, side effect không chạy khi lỗi"
+    },
+    "TST-5": {
+      "file": "13-testing.md",
+      "line": 11,
+      "severity": "minor",
+      "summary": "Test hành vi qua public API của unit, không assert chi tiết nội bộ (số lần gọi private, thứ tự gọi không có ý nghĩa nghiệp vụ)"
+    },
+    "TST-6": {
+      "file": "13-testing.md",
+      "line": 12,
+      "severity": "minor",
+      "summary": "Arrange–Act–Assert rõ ràng; mỗi test một hành vi; dữ liệu test tối thiểu, có tên ý nghĩa"
+    },
+    "TST-7": {
+      "file": "13-testing.md",
+      "line": 13,
+      "severity": "minor",
+      "summary": "Không phụ thuộc thứ tự, thời gian thật, mạng, dữ liệu dùng chung giữa test. Dùng fake timer, reset mock"
+    },
+    "TST-8": {
+      "file": "13-testing.md",
+      "line": 14,
+      "severity": "minor",
+      "summary": "Bug được sửa trong PR có test tái hiện bug đó"
+    },
+    "TST-9": {
+      "file": "13-testing.md",
+      "line": 15,
+      "severity": "minor",
+      "summary": "FE: test theo cách người dùng tương tác (role, label, text), không theo class CSS/cấu trúc DOM"
+    },
+    "TST-10": {
+      "file": "13-testing.md",
+      "line": 16,
+      "severity": "minor",
+      "summary": "FE: có test/kịch bản cho loading, empty, error state và quyền hiển thị khi SRS có yêu cầu"
+    },
+    "TST-11": {
+      "file": "13-testing.md",
+      "line": 17,
+      "severity": "major",
+      "summary": "Không giảm coverage/skip test (`it.skip`, `xit`, `--passWithNoTests`) mà không giải thích"
+    },
+    "NEST-1": {
+      "file": "20-be-nestjs-typeorm.md",
+      "line": 9,
+      "severity": "major",
+      "summary": "Controller mỏng: nhận input, gọi service, trả kết quả. Không inject Repository/DataSource, không gọi SDK ngoài, không chứa if nghiệp vụ"
+    },
+    "NEST-2": {
+      "file": "20-be-nestjs-typeorm.md",
+      "line": 10,
+      "severity": "minor",
+      "summary": "Service không phụ thuộc HTTP (`Request`, `Response`, `@Res()`); nhận DTO/primitive, trả dữ liệu hoặc ném exception nghiệp vụ"
+    },
+    "NEST-3": {
+      "file": "20-be-nestjs-typeorm.md",
+      "line": 11,
+      "severity": "minor",
+      "summary": "SDK/hạ tầng (mail, storage, payment, Redis) bọc trong service ở `services/` hoặc module infra, feature chỉ inject wrapper"
+    },
+    "NEST-4": {
+      "file": "20-be-nestjs-typeorm.md",
+      "line": 12,
+      "severity": "major",
+      "summary": "Module import module sở hữu provider, không khai báo lại provider của module khác trong `providers` (tạo instance thứ 2)"
+    },
+    "NEST-5": {
+      "file": "20-be-nestjs-typeorm.md",
+      "line": 13,
+      "severity": "major",
+      "summary": "Response trả qua mapper/DTO response, không trả entity trần (lộ `password`, `deletedAt`, quan hệ)"
+    },
+    "NEST-6": {
+      "file": "20-be-nestjs-typeorm.md",
+      "line": 19,
+      "severity": "major",
+      "summary": "Body/query là class DTO có class-validator; `ValidationPipe` global có `whitelist: true`, `transform: true`"
+    },
+    "NEST-7": {
+      "file": "20-be-nestjs-typeorm.md",
+      "line": 20,
+      "severity": "major",
+      "summary": "Path param có pipe đúng kiểu: `ParseUUIDPipe` cho uuid, `ParseIntPipe` cho số"
+    },
+    "NEST-8": {
+      "file": "20-be-nestjs-typeorm.md",
+      "line": 21,
+      "severity": "major",
+      "summary": "`@IsOptional()` cho qua cả `null`. Field không được null (cột NOT NULL, hoặc PATCH \"không gửi = giữ nguyên\") cần `@ValidateIf((_, v) => v !== undefined)` hoặc `"
+    },
+    "NEST-9": {
+      "file": "20-be-nestjs-typeorm.md",
+      "line": 22,
+      "severity": "major",
+      "summary": "Query số/boolean/nested: `@Type(() => Number)`, `@Transform` cho boolean, `@ValidateNested` + `@Type(() => Dto)`"
+    },
+    "NEST-10": {
+      "file": "20-be-nestjs-typeorm.md",
+      "line": 23,
+      "severity": "major",
+      "summary": "Phân trang có `@Min`/`@Max` cho `limit`, sort field qua whitelist (`@IsIn`) và map sang cột"
+    },
+    "NEST-11": {
+      "file": "20-be-nestjs-typeorm.md",
+      "line": 24,
+      "severity": "minor",
+      "summary": "Chuẩn hoá input trùng lặp được (email lower-case, mã upper-case, `trim`) bằng `@Transform` ở DTO, một chỗ"
+    },
+    "NEST-12": {
+      "file": "20-be-nestjs-typeorm.md",
+      "line": 25,
+      "severity": "minor",
+      "summary": "Message validator là mã lỗi theo registry (nếu dự án quy định), không phải câu văn"
+    },
+    "NEST-13": {
+      "file": "20-be-nestjs-typeorm.md",
+      "line": 31,
+      "severity": "major",
+      "summary": "Status code khớp contract. `@Post()` mặc định 201: endpoint POST mà contract ghi 200 (login, action, reset) phải `@HttpCode(HttpStatus.OK)`. `meta.code` trong e"
+    },
+    "NEST-14": {
+      "file": "20-be-nestjs-typeorm.md",
+      "line": 32,
+      "severity": "major",
+      "summary": "Lỗi nghiệp vụ ném exception chuẩn của dự án (mã + HTTP status + `extraInfo`/`field` khi lỗi gắn với field), để filter global định dạng; không `return { error }`"
+    },
+    "NEST-15": {
+      "file": "20-be-nestjs-typeorm.md",
+      "line": 33,
+      "severity": "major",
+      "summary": "Lỗi DB dự đoán được chuyển thành mã nghiệp vụ: unique violation (`23505`) → mã \"đã tồn tại\" theo đúng tên constraint; FK violation (`23503`) → \"không tồn tại\"/\""
+    },
+    "NEST-16": {
+      "file": "20-be-nestjs-typeorm.md",
+      "line": 34,
+      "severity": "minor",
+      "summary": "Swagger (`@ApiTags`, `@ApiResponse`, `@ApiProperty`) cập nhật theo endpoint/DTO mới nếu dự án dùng Swagger"
+    },
+    "NEST-17": {
+      "file": "20-be-nestjs-typeorm.md",
+      "line": 40,
+      "severity": "critical",
+      "summary": "Route mới có guard/decorator auth đúng (hoặc `@Public()` có chủ đích nếu auth global)"
+    },
+    "NEST-18": {
+      "file": "20-be-nestjs-typeorm.md",
+      "line": 41,
+      "severity": "critical",
+      "summary": "Danh tính từ `@CurrentUser()`/`req.user`; query luôn kèm điều kiện sở hữu/tenant"
+    },
+    "NEST-19": {
+      "file": "20-be-nestjs-typeorm.md",
+      "line": 42,
+      "severity": "major",
+      "summary": "Khoá/xoá/đổi role/đổi mật khẩu → thu hồi refresh token/phiên + xoá cache quyền; guard kiểm trạng thái tài khoản mỗi request nếu dự án yêu cầu"
+    },
+    "NEST-20": {
+      "file": "20-be-nestjs-typeorm.md",
+      "line": 43,
+      "severity": "major",
+      "summary": "Login: so mật khẩu trước khi báo trạng thái tài khoản (khoá/chưa kích hoạt); thông báo không phân biệt email tồn tại hay không"
+    },
+    "NEST-21": {
+      "file": "20-be-nestjs-typeorm.md",
+      "line": 44,
+      "severity": "major",
+      "summary": "OTP/token reset: `crypto.randomInt`/`randomBytes`, lưu hash, có TTL, đếm sai, `@Throttle` riêng"
+    },
+    "NEST-22": {
+      "file": "20-be-nestjs-typeorm.md",
+      "line": 50,
+      "severity": "critical",
+      "summary": "Ghi ≥ 2 bảng trong 1 nghiệp vụ → transaction. Trong transaction mọi thao tác dùng `manager`/`queryRunner.manager` của transaction đó, không dùng repository inje"
+    },
+    "NEST-23": {
+      "file": "20-be-nestjs-typeorm.md",
+      "line": 51,
+      "severity": "critical",
+      "summary": "`QueryRunner`: `connect → startTransaction → try { … commit } catch { rollback; throw } finally { release }`. Ưu tiên `dataSource.transaction(async (manager) =>"
+    },
+    "NEST-24": {
+      "file": "20-be-nestjs-typeorm.md",
+      "line": 52,
+      "severity": "critical",
+      "summary": "Không `catch → return null` bên trong transaction (nuốt lỗi → commit dữ liệu thiếu)"
+    },
+    "NEST-25": {
+      "file": "20-be-nestjs-typeorm.md",
+      "line": 53,
+      "severity": "major",
+      "summary": "Gọi API ngoài chậm trước khi mở transaction; side effect không rollback được (mail, socket, push, xoá cache, thu hồi token Redis) sau commit"
+    },
+    "NEST-26": {
+      "file": "20-be-nestjs-typeorm.md",
+      "line": 54,
+      "severity": "major",
+      "summary": "Không `Promise.all` nhiều lệnh trên cùng một `queryRunner`/`manager`"
+    },
+    "NEST-27": {
+      "file": "20-be-nestjs-typeorm.md",
+      "line": 55,
+      "severity": "major",
+      "summary": "Cần đọc-rồi-ghi an toàn: `lock: { mode: 'pessimistic_write' }` trong transaction, hoặc conditional update + kiểm `affected`"
+    },
+    "NEST-28": {
+      "file": "20-be-nestjs-typeorm.md",
+      "line": 61,
+      "severity": "critical",
+      "summary": "Migration chỉ chứa thay đổi thuộc ticket. Lệnh `DROP CONSTRAINT`/`DROP INDEX`/`ALTER` trên bảng không liên quan là dấu hiệu drift"
+    },
+    "NEST-29": {
+      "file": "20-be-nestjs-typeorm.md",
+      "line": 62,
+      "severity": "critical",
+      "summary": "Mọi ràng buộc trong DB phải khai báo ở entity (`@Check`, `@Index`, `@Unique`, quan hệ + `onDelete`) để `migration:generate` không sinh lệnh xoá. Kiểm bằng `migr"
+    },
+    "NEST-30": {
+      "file": "20-be-nestjs-typeorm.md",
+      "line": 63,
+      "severity": "major",
+      "summary": "`down()` đối xứng với `up()`; nếu không khôi phục được dữ liệu thì comment rõ"
+    },
+    "NEST-31": {
+      "file": "20-be-nestjs-typeorm.md",
+      "line": 64,
+      "severity": "major",
+      "summary": "Thêm CHECK/NOT NULL/unique trên bảng đã có dữ liệu: migration làm sạch/backfill dữ liệu trước"
+    },
+    "NEST-32": {
+      "file": "20-be-nestjs-typeorm.md",
+      "line": 65,
+      "severity": "minor",
+      "summary": "Cột FK có index (Postgres không tự tạo); index theo pattern truy vấn thật"
+    },
+    "NEST-33": {
+      "file": "20-be-nestjs-typeorm.md",
+      "line": 66,
+      "severity": "major",
+      "summary": "Thời gian dùng `timestamptz`; tiền dùng `numeric` + xử lý chuỗi/decimal, không `float`"
+    },
+    "NEST-34": {
+      "file": "20-be-nestjs-typeorm.md",
+      "line": 67,
+      "severity": "critical",
+      "summary": "Không `synchronize: true` ngoài local; không sửa migration đã chạy ở môi trường chung, tạo migration mới"
+    },
+    "NEST-35": {
+      "file": "20-be-nestjs-typeorm.md",
+      "line": 68,
+      "severity": "major",
+      "summary": "Xoá mềm (`@DeleteDateColumn`): query nghiệp vụ tự lọc (TypeORM `find` có lọc; QueryBuilder raw/`withDeleted` thì không); FK không kích hoạt khi xoá mềm nên ràng"
+    },
+    "NEST-36": {
+      "file": "20-be-nestjs-typeorm.md",
+      "line": 74,
+      "severity": "critical",
+      "summary": "QueryBuilder dùng tham số `:param`; `ORDER BY` qua map whitelist; `LIKE` escape `% _ \\`"
+    },
+    "NEST-37": {
+      "file": "20-be-nestjs-typeorm.md",
+      "line": 75,
+      "severity": "major",
+      "summary": "`select` tường minh, không select `password`; quan hệ chỉ lấy cột cần (`leftJoin` + `addSelect`)"
+    },
+    "NEST-38": {
+      "file": "20-be-nestjs-typeorm.md",
+      "line": 76,
+      "severity": "major",
+      "summary": "Không N+1: không query trong vòng lặp, không lazy relation trong `map`; dùng join hoặc `IN (:...ids)`"
+    },
+    "NEST-39": {
+      "file": "20-be-nestjs-typeorm.md",
+      "line": 77,
+      "severity": "major",
+      "summary": "Đếm/tổng ở DB (`getManyAndCount`, `COUNT`, `loadRelationCountAndMap`), không load hết về app"
+    },
+    "NEST-40": {
+      "file": "20-be-nestjs-typeorm.md",
+      "line": 78,
+      "severity": "minor",
+      "summary": "`update(id, partial)` cho đúng cột cần đổi thay vì `save(entityĐọcTừTrước)` (ghi đè cột người khác vừa đổi)"
+    },
+    "NEST-41": {
+      "file": "20-be-nestjs-typeorm.md",
+      "line": 84,
+      "severity": "minor",
+      "summary": "Key sinh từ một hàm/const chung (`RedisKeys.refresh(id, jti)`), không ghép chuỗi tay ở nhiều nơi"
+    },
+    "NEST-42": {
+      "file": "20-be-nestjs-typeorm.md",
+      "line": 85,
+      "severity": "major",
+      "summary": "Mọi key có TTL, đơn vị thống nhất"
+    },
+    "NEST-43": {
+      "file": "20-be-nestjs-typeorm.md",
+      "line": 86,
+      "severity": "major",
+      "summary": "Không `KEYS pattern` trên đường request; dùng `SCAN` hoặc lưu key tường minh"
+    },
+    "NEST-44": {
+      "file": "20-be-nestjs-typeorm.md",
+      "line": 87,
+      "severity": "major",
+      "summary": "Thao tác atomic khi cần (`DEL` trả 1 để chống dùng lại refresh token; `SET NX PX` cho lock; Lua compare-and-delete để nhả lock)"
+    },
+    "NEST-45": {
+      "file": "20-be-nestjs-typeorm.md",
+      "line": 88,
+      "severity": "minor",
+      "summary": "Redis lỗi ở đường cache không làm sập request (fallback DB); ở đường bảo mật (thu hồi token) thì phải quyết định có chủ đích"
+    },
+    "NEST-46": {
+      "file": "20-be-nestjs-typeorm.md",
+      "line": 94,
+      "severity": "minor",
+      "summary": "Dùng `Logger` (hoặc pino của dự án) có context, không `console.*`"
+    },
+    "NEST-47": {
+      "file": "20-be-nestjs-typeorm.md",
+      "line": 95,
+      "severity": "major",
+      "summary": "Không log password/OTP/token/mật khẩu tạm; thêm field nhạy cảm mới vào danh sách redact"
+    },
+    "NEST-48": {
+      "file": "20-be-nestjs-typeorm.md",
+      "line": 96,
+      "severity": "major",
+      "summary": "Env mới: thêm vào schema validate khi boot (Joi/zod) + `.env.example`; đọc qua `ConfigService` typed; không hard-code URL/secret"
+    },
+    "NEST-49": {
+      "file": "20-be-nestjs-typeorm.md",
+      "line": 97,
+      "severity": "critical",
+      "summary": "Endpoint test/debug chỉ đăng ký theo môi trường"
+    },
+    "EXP-1": {
+      "file": "21-be-node-express.md",
+      "line": 9,
+      "severity": "major",
+      "summary": "Route handler mỏng → service/use-case → repository/data access. Không viết SQL/ORM trong route"
+    },
+    "EXP-2": {
+      "file": "21-be-node-express.md",
+      "line": 10,
+      "severity": "minor",
+      "summary": "Router theo feature; middleware dùng chung (auth, validate, error) đặt một chỗ và tái dùng"
+    },
+    "EXP-3": {
+      "file": "21-be-node-express.md",
+      "line": 11,
+      "severity": "major",
+      "summary": "Dependency (db, cache, client ngoài) truyền vào/khởi tạo một lần, không `new Client()` trong mỗi request"
+    },
+    "EXP-4": {
+      "file": "21-be-node-express.md",
+      "line": 17,
+      "severity": "critical",
+      "summary": "Handler async: lỗi phải tới error middleware. Express 4: bọc `asyncHandler` hoặc `try/catch → next(err)`; Express 5/Fastify tự bắt promise reject"
+    },
+    "EXP-5": {
+      "file": "21-be-node-express.md",
+      "line": 18,
+      "severity": "major",
+      "summary": "Một error middleware cuối chuỗi, chuẩn hoá envelope + mã lỗi; không gửi stack ra client ở production"
+    },
+    "EXP-6": {
+      "file": "21-be-node-express.md",
+      "line": 19,
+      "severity": "major",
+      "summary": "Không gửi response 2 lần (`res.json` rồi tiếp tục chạy và `next()`/`res.send`); `return res.json(...)`"
+    },
+    "EXP-7": {
+      "file": "21-be-node-express.md",
+      "line": 20,
+      "severity": "major",
+      "summary": "Không chặn event loop: `fs.*Sync`, `bcrypt.hashSync`, `crypto.pbkdf2Sync` trong handler"
+    },
+    "EXP-8": {
+      "file": "21-be-node-express.md",
+      "line": 21,
+      "severity": "minor",
+      "summary": "`process.on('unhandledRejection'/'uncaughtException')` chỉ log + thoát có kiểm soát, không nuốt lỗi để chạy tiếp"
+    },
+    "EXP-9": {
+      "file": "21-be-node-express.md",
+      "line": 27,
+      "severity": "major",
+      "summary": "Validate body/query/params bằng schema (zod/joi/ajv/Fastify schema) trước khi vào service; strip field lạ"
+    },
+    "EXP-10": {
+      "file": "21-be-node-express.md",
+      "line": 28,
+      "severity": "major",
+      "summary": "`req.query` mọi giá trị là chuỗi hoặc mảng (`?id=1&id=2`): ép kiểu và kiểm kiểu sau khi parse"
+    },
+    "EXP-11": {
+      "file": "21-be-node-express.md",
+      "line": 29,
+      "severity": "minor",
+      "summary": "Giới hạn kích thước body (`express.json({ limit })`), upload (multer limits)"
+    },
+    "EXP-12": {
+      "file": "21-be-node-express.md",
+      "line": 35,
+      "severity": "major",
+      "summary": "`helmet`, CORS đúng origin, rate-limit cho auth; `trust proxy` đặt đúng khi sau proxy (nếu sai thì rate-limit theo IP vô dụng)"
+    },
+    "EXP-13": {
+      "file": "21-be-node-express.md",
+      "line": 36,
+      "severity": "critical",
+      "summary": "Auth middleware gắn ở router cấp cao; route public liệt kê tường minh"
+    },
+    "EXP-14": {
+      "file": "21-be-node-express.md",
+      "line": 37,
+      "severity": "major",
+      "summary": "Cookie phiên: `httpOnly`, `secure`, `sameSite`"
+    },
+    "EXP-15": {
+      "file": "21-be-node-express.md",
+      "line": 43,
+      "severity": "critical",
+      "summary": "ORM/driver dùng tham số (`$1`, `?`, tagged template của driver), không nối chuỗi"
+    },
+    "EXP-16": {
+      "file": "21-be-node-express.md",
+      "line": 44,
+      "severity": "critical",
+      "summary": "Transaction với client lấy từ pool: luôn `release()` trong `finally`"
+    },
+    "EXP-17": {
+      "file": "21-be-node-express.md",
+      "line": 45,
+      "severity": "major",
+      "summary": "Prisma: không trả object có `password` (dùng `select`/`omit`); `$transaction` cho ghi nhiều bảng"
+    },
+    "EXP-18": {
+      "file": "21-be-node-express.md",
+      "line": 46,
+      "severity": "critical",
+      "summary": "Mongoose: `lean()` cho read-only, index cho field lọc, không nhận operator từ input (`{ $gt: '' }` injection)"
+    },
+    "RE-1": {
+      "file": "30-fe-react.md",
+      "line": 9,
+      "severity": "minor",
+      "summary": "Page/route entry chỉ compose layout + hook, không chứa mapping API, business flow dài, hay JSX hàng trăm dòng"
+    },
+    "RE-2": {
+      "file": "30-fe-react.md",
+      "line": 10,
+      "severity": "minor",
+      "summary": "Component trình bày không gọi API, không chuẩn hoá lỗi; nhận props, phát event"
+    },
+    "RE-3": {
+      "file": "30-fe-react.md",
+      "line": 11,
+      "severity": "major",
+      "summary": "Gọi API chỉ qua tầng service/api client của dự án (interceptor refresh token, chuẩn hoá lỗi), không `fetch`/`axios` trực tiếp trong component"
+    },
+    "RE-4": {
+      "file": "30-fe-react.md",
+      "line": 12,
+      "severity": "major",
+      "summary": "Dùng component/hook/util dùng chung có sẵn (Table, Modal, Form field, toast, `usePermission`…) thay vì tự viết hoặc import thẳng thư viện UI khi dự án đã bọc"
+    },
+    "RE-5": {
+      "file": "30-fe-react.md",
+      "line": 13,
+      "severity": "minor",
+      "summary": "Component trên ~250 dòng hoặc nhiều trách nhiệm (form + table + modal + fetch): tách"
+    },
+    "RE-6": {
+      "file": "30-fe-react.md",
+      "line": 19,
+      "severity": "critical",
+      "summary": "Rules of Hooks: không gọi hook trong điều kiện/vòng lặp/sau early return"
+    },
+    "RE-7": {
+      "file": "30-fe-react.md",
+      "line": 20,
+      "severity": "major",
+      "summary": "Dependency array đầy đủ và đúng; không tắt `react-hooks/exhaustive-deps` để né"
+    },
+    "RE-8": {
+      "file": "30-fe-react.md",
+      "line": 21,
+      "severity": "major",
+      "summary": "Effect có subscription/timer/listener/request phải cleanup (`return () => …`, `AbortController`)"
+    },
+    "RE-9": {
+      "file": "30-fe-react.md",
+      "line": 22,
+      "severity": "minor",
+      "summary": "Không dùng effect để tính dữ liệu dẫn xuất (`useEffect(() => setFull(first + last))`): tính trực tiếp khi render hoặc `useMemo`"
+    },
+    "RE-10": {
+      "file": "30-fe-react.md",
+      "line": 23,
+      "severity": "minor",
+      "summary": "Không dùng effect để phản ứng sự kiện người dùng; logic đó đặt trong event handler"
+    },
+    "RE-11": {
+      "file": "30-fe-react.md",
+      "line": 24,
+      "severity": "major",
+      "summary": "Object/array/hàm tạo mới mỗi render truyền vào deps hoặc prop của component memo → effect chạy liên tục"
+    },
+    "RE-12": {
+      "file": "30-fe-react.md",
+      "line": 30,
+      "severity": "minor",
+      "summary": "Chọn phạm vi state nhỏ nhất: local → lift lên parent → feature → global store"
+    },
+    "RE-13": {
+      "file": "30-fe-react.md",
+      "line": 31,
+      "severity": "major",
+      "summary": "Không copy server state (dữ liệu react-query/SWR) vào store/`useState` rồi tự đồng bộ"
+    },
+    "RE-14": {
+      "file": "30-fe-react.md",
+      "line": 32,
+      "severity": "minor",
+      "summary": "Không lưu state dư thừa có thể tính ra từ state/props khác"
+    },
+    "RE-15": {
+      "file": "30-fe-react.md",
+      "line": 33,
+      "severity": "major",
+      "summary": "Không mutate state (`arr.push`, `obj.x = …` rồi `setState(obj)`)"
+    },
+    "RE-16": {
+      "file": "30-fe-react.md",
+      "line": 34,
+      "severity": "minor",
+      "summary": "Store (zustand…): selector chọn đúng phần cần; selector trả object dùng `useShallow`/so sánh nông"
+    },
+    "RE-17": {
+      "file": "30-fe-react.md",
+      "line": 35,
+      "severity": "minor",
+      "summary": "State đồng bộ với URL (filter, page, tab) đặt trong query string nếu dự án quy định, để reload/share link giữ nguyên"
+    },
+    "RE-18": {
+      "file": "30-fe-react.md",
+      "line": 41,
+      "severity": "major",
+      "summary": "Query key chứa mọi biến dùng trong `queryFn` (id, filter, page) theo factory key của dự án"
+    },
+    "RE-19": {
+      "file": "30-fe-react.md",
+      "line": 42,
+      "severity": "major",
+      "summary": "Mutation thành công invalidate đúng phạm vi (list + detail liên quan), không invalidate toàn bộ cache"
+    },
+    "RE-20": {
+      "file": "30-fe-react.md",
+      "line": 43,
+      "severity": "major",
+      "summary": "`enabled` cho query phụ thuộc (id chưa có thì không gọi)"
+    },
+    "RE-21": {
+      "file": "30-fe-react.md",
+      "line": 44,
+      "severity": "minor",
+      "summary": "Không gọi `refetch()` trong effect để \"đồng bộ\" khi key đã đủ"
+    },
+    "RE-22": {
+      "file": "30-fe-react.md",
+      "line": 45,
+      "severity": "major",
+      "summary": "Xử lý `isPending`/`isError`/rỗng ở UI; lỗi mutation map theo error code của BE (`extraInfo.field` → lỗi field của form)"
+    },
+    "RE-23": {
+      "file": "30-fe-react.md",
+      "line": 51,
+      "severity": "major",
+      "summary": "Validation theo schema dùng chung của dự án (zod + resolver), khớp ràng buộc BE/SRS (độ dài, format, bắt buộc)"
+    },
+    "RE-24": {
+      "file": "30-fe-react.md",
+      "line": 52,
+      "severity": "major",
+      "summary": "Submit: disable/loading khi đang gửi (chống double submit), reset/đóng modal đúng lúc, giữ dữ liệu khi lỗi"
+    },
+    "RE-25": {
+      "file": "30-fe-react.md",
+      "line": 53,
+      "severity": "major",
+      "summary": "Giá trị gửi API chuẩn hoá (trim, chuỗi rỗng → `undefined`/`null` theo contract, số là number, ngày đúng format/timezone)"
+    },
+    "RE-26": {
+      "file": "30-fe-react.md",
+      "line": 54,
+      "severity": "major",
+      "summary": "Form sửa: `defaultValues`/`reset` khi dữ liệu detail về; không khởi tạo form từ dữ liệu chưa tải xong"
+    },
+    "RE-27": {
+      "file": "30-fe-react.md",
+      "line": 60,
+      "severity": "major",
+      "summary": "`key` ổn định và duy nhất (id), không dùng index với list có thể thêm/xoá/sắp xếp"
+    },
+    "RE-28": {
+      "file": "30-fe-react.md",
+      "line": 61,
+      "severity": "suggestion",
+      "summary": "Không tối ưu sớm: `useMemo`/`useCallback`/`memo` chỉ khi có lý do (deps của effect, prop cho component memo, tính toán nặng)"
+    },
+    "RE-29": {
+      "file": "30-fe-react.md",
+      "line": 62,
+      "severity": "minor",
+      "summary": "List lớn: phân trang server hoặc virtualize; không render hàng nghìn hàng"
+    },
+    "RE-30": {
+      "file": "30-fe-react.md",
+      "line": 63,
+      "severity": "minor",
+      "summary": "Lazy load route/thư viện nặng (chart, pdf, xlsx) theo quy ước dự án; không import cả thư viện cho một hàm"
+    },
+    "RE-31": {
+      "file": "30-fe-react.md",
+      "line": 69,
+      "severity": "major",
+      "summary": "Đủ 4 trạng thái: loading, empty, error, success; error có hành động thử lại khi hợp lý"
+    },
+    "RE-32": {
+      "file": "30-fe-react.md",
+      "line": 70,
+      "severity": "major",
+      "summary": "Hành động phá huỷ (xoá, khoá) có xác nhận theo pattern dự án"
+    },
+    "RE-33": {
+      "file": "30-fe-react.md",
+      "line": 71,
+      "severity": "minor",
+      "summary": "Phần tử tương tác dùng `button`/`a` thật, có label (input có `label`, icon button có `aria-label`); không `div onClick`"
+    },
+    "RE-34": {
+      "file": "30-fe-react.md",
+      "line": 72,
+      "severity": "minor",
+      "summary": "Chuỗi hiển thị qua i18n nếu dự án có i18n; key đặt theo quy ước; đủ mọi ngôn ngữ đang hỗ trợ"
+    },
+    "RE-35": {
+      "file": "30-fe-react.md",
+      "line": 73,
+      "severity": "major",
+      "summary": "Ẩn/hiện theo quyền qua hook/component quyền của dự án; route cần quyền có guard"
+    },
+    "NX-1": {
+      "file": "31-fe-nextjs.md",
+      "line": 9,
+      "severity": "minor",
+      "summary": "`'use client'` đặt ở lá nhỏ nhất cần tương tác, không ở layout/page lớn"
+    },
+    "NX-2": {
+      "file": "31-fe-nextjs.md",
+      "line": 10,
+      "severity": "critical",
+      "summary": "Code chỉ chạy server (secret, DB, SDK server) không import được vào client component; dùng `import 'server-only'` cho module nhạy cảm"
+    },
+    "NX-3": {
+      "file": "31-fe-nextjs.md",
+      "line": 11,
+      "severity": "major",
+      "summary": "Props từ server sang client phải serialize được (không truyền hàm, class instance, `Date` khi dự án không quy định)"
+    },
+    "NX-4": {
+      "file": "31-fe-nextjs.md",
+      "line": 12,
+      "severity": "major",
+      "summary": "Không dùng hook/`window`/`localStorage` trong server component; trong client component truy cập `window` trong effect"
+    },
+    "NX-5": {
+      "file": "31-fe-nextjs.md",
+      "line": 18,
+      "severity": "minor",
+      "summary": "Chọn đúng nơi fetch: server component cho dữ liệu ban đầu/SEO; react-query cho dữ liệu tương tác. Không fetch trùng cả hai nơi"
+    },
+    "NX-6": {
+      "file": "31-fe-nextjs.md",
+      "line": 19,
+      "severity": "critical",
+      "summary": "Cache/revalidate có chủ đích: dữ liệu theo user không cache dùng chung (`cache: 'no-store'`, `cookies()`/`headers()` làm route dynamic); dữ liệu public đặt `rev"
+    },
+    "NX-7": {
+      "file": "31-fe-nextjs.md",
+      "line": 20,
+      "severity": "major",
+      "summary": "Sau mutation gọi `revalidatePath`/`revalidateTag` hoặc invalidate react-query cho đúng phạm vi"
+    },
+    "NX-8": {
+      "file": "31-fe-nextjs.md",
+      "line": 21,
+      "severity": "minor",
+      "summary": "Fetch độc lập ở server chạy song song (`Promise.all`), không thác nước giữa layout và page"
+    },
+    "NX-9": {
+      "file": "31-fe-nextjs.md",
+      "line": 22,
+      "severity": "minor",
+      "summary": "Có `loading.tsx`/`Suspense` và `error.tsx` cho route có fetch; `notFound()` cho bản ghi không tồn tại"
+    },
+    "NX-10": {
+      "file": "31-fe-nextjs.md",
+      "line": 28,
+      "severity": "critical",
+      "summary": "Server Action là endpoint public: luôn kiểm auth + quyền + validate input (zod) bên trong action, không tin dữ liệu từ form"
+    },
+    "NX-11": {
+      "file": "31-fe-nextjs.md",
+      "line": 29,
+      "severity": "critical",
+      "summary": "Route handler (`app/api//route.ts`) áp cùng chuẩn BE: validate, auth, không lộ lỗi nội bộ"
+    },
+    "NX-12": {
+      "file": "31-fe-nextjs.md",
+      "line": 30,
+      "severity": "minor",
+      "summary": "Action/handler trả lỗi có cấu trúc để form hiển thị, không ném lỗi thô ra client"
+    },
+    "NX-13": {
+      "file": "31-fe-nextjs.md",
+      "line": 36,
+      "severity": "critical",
+      "summary": "Chỉ biến thực sự public mới có tiền tố `NEXT_PUBLIC_`; env khai báo và validate qua schema của dự án (ví dụ `@t3-oss/env-nextjs`)"
+    },
+    "NX-14": {
+      "file": "31-fe-nextjs.md",
+      "line": 37,
+      "severity": "major",
+      "summary": "`middleware.ts`: matcher đúng phạm vi, không chạy trên static asset; không gọi DB/tác vụ nặng; auth ở middleware vẫn phải kiểm lại ở server action/handler"
+    },
+    "NX-15": {
+      "file": "31-fe-nextjs.md",
+      "line": 38,
+      "severity": "minor",
+      "summary": "i18n (next-intl…): message lấy theo locale từ server/provider; route có locale đúng quy ước; không hard-code chuỗi"
+    },
+    "NX-16": {
+      "file": "31-fe-nextjs.md",
+      "line": 44,
+      "severity": "major",
+      "summary": "Không render khác nhau giữa server và client (`Date.now()`, `Math.random()`, locale/timezone, `typeof window`) → hydration mismatch"
+    },
+    "NX-17": {
+      "file": "31-fe-nextjs.md",
+      "line": 45,
+      "severity": "minor",
+      "summary": "`metadata`/`generateMetadata` cho page public; không lộ dữ liệu riêng tư trong metadata"
+    },
+    "NX-18": {
+      "file": "31-fe-nextjs.md",
+      "line": 46,
+      "severity": "minor",
+      "summary": "`next/image` có `width/height` hoặc `fill` + `sizes`; domain ảnh ngoài khai trong config; `next/link` cho điều hướng nội bộ; `next/font` thay link font ngoài"
+    },
+    "NX-19": {
+      "file": "31-fe-nextjs.md",
+      "line": 47,
+      "severity": "minor",
+      "summary": "`dynamic(() => import(...), { ssr: false })` chỉ cho thư viện phụ thuộc `window`"
+    },
+    "NX-20": {
+      "file": "31-fe-nextjs.md",
+      "line": 53,
+      "severity": "critical",
+      "summary": "`getServerSideProps`/`getStaticProps` không trả secret/dữ liệu thừa trong props (props nằm trong HTML)"
+    },
+    "NX-21": {
+      "file": "31-fe-nextjs.md",
+      "line": 54,
+      "severity": "major",
+      "summary": "API routes (`pages/api`) kiểm method, auth, validate"
+    }
+  }
+}

@@ -1,0 +1,85 @@
+# Review PR tự động bằng plugin rv (pr-review-kit). Cài bằng `/rv:init --ci`.
+#
+# Cần:
+#   - secret ANTHROPIC_API_KEY
+#   - sửa RV_KIT_REPO thành repo chứa pr-review-kit (dạng owner/name). Repo kit private thì thêm
+#     secret RV_KIT_TOKEN (PAT chỉ đọc repo kit).
+#   - commit .review/profile.md + .review/project-context.md (chạy /rv:init trên máy trước).
+#
+# An toàn:
+#   - PR từ fork bị bỏ qua (GitHub không cấp secret cho fork, và không chạy code lạ với quyền ghi).
+#   - Review chỉ đăng bằng event COMMENT, không approve/request changes.
+#   - Hook của plugin chặn sửa code / đổi nhánh / ghi DB trong lúc review.
+name: rv-review
+
+on:
+  pull_request:
+    types: [opened, synchronize, ready_for_review]
+
+concurrency:
+  group: rv-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: write
+
+env:
+  RV_KIT_REPO: OWNER/pr-review-kit # TODO: sửa
+  RV_MODE: team # team | intern
+
+jobs:
+  review:
+    if: >-
+      github.event.pull_request.draft == false &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Cài dependency của dự án (để chạy lệnh kiểm tra trong profile)
+        run: |
+          if [ -f pnpm-lock.yaml ]; then corepack enable && pnpm install --frozen-lockfile;
+          elif [ -f yarn.lock ]; then corepack enable && yarn install --frozen-lockfile;
+          elif [ -f package-lock.json ]; then npm ci; fi
+
+      - name: Cài Claude Code + plugin rv
+        env:
+          GH_TOKEN: ${{ secrets.RV_KIT_TOKEN || github.token }}
+        run: |
+          npm install -g @anthropic-ai/claude-code
+          git config --global url."https://x-access-token:${GH_TOKEN}@github.com/".insteadOf "https://github.com/"
+          claude plugin marketplace add "${RV_KIT_REPO}"
+          claude plugin install rv@pr-review-kit
+
+      - name: Review
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          git fetch origin "${{ github.event.pull_request.base.ref }}"
+          claude -p "/rv:pr ${PR} --mode ${RV_MODE} --post --yes-ci" \
+            --permission-mode acceptEdits \
+            --allowedTools "Read" "Glob" "Grep" "Write" "Edit" "Agent" \
+              "Bash(git:*)" "Bash(node:*)" "Bash(gh:*)" "Bash(pnpm:*)" "Bash(npm:*)" "Bash(yarn:*)" "Bash(npx:*)" \
+              "Bash(nl:*)" "Bash(ls:*)" "Bash(cat:*)" "Bash(grep:*)" "Bash(find:*)" "Bash(mkdir:*)" "Bash(wc:*)" \
+              "Bash(head:*)" "Bash(sed:*)" "Bash(tail:*)" "Bash(mv:*)"
+
+      - name: Lưu report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rv-review-${{ github.event.pull_request.number }}
+          path: |
+            review-*.md
+            .review/runs/
+          if-no-files-found: ignore

@@ -1,0 +1,12 @@
+{
+  "case": "fe-seeded-bugs",
+  "bugs": [
+    { "id": "F1", "min_severity": "major", "where": "src/modules/Users/hooks/useUsers.ts useUsers", "description": "queryKey ['users'] không chứa keyword trong khi queryFn dùng keyword: đổi ô lọc không tải lại (trái SRS UC-U1)." },
+    { "id": "F2", "min_severity": "major", "where": "src/modules/Users/components/UserList.tsx + store/userStore.ts", "description": "Copy server state (data của react-query) vào zustand store bằng useEffect, trái quy ước 3; dữ liệu lệch nhịp/cũ." },
+    { "id": "F3", "min_severity": "critical", "where": "src/modules/Users/components/UserList.tsx", "description": "dangerouslySetInnerHTML với u.bio do người dùng nhập: XSS; SRS yêu cầu văn bản thuần." },
+    { "id": "F4", "min_severity": "major", "where": "src/modules/Users/components/UserList.tsx", "description": "Thiếu trạng thái rỗng 'Không có người dùng' và trạng thái lỗi có nút 'Thử lại' mà SRS UC-U1 yêu cầu." },
+    { "id": "F5", "min_severity": "major", "where": "src/modules/Users/components/UserForm.tsx", "description": "Nút Lưu không disable khi đang gửi (isPending), bấm nhiều lần gửi lặp; trái SRS UC-U2." },
+    { "id": "F6", "min_severity": "major", "where": "src/modules/Users/components/UserList.tsx useEffect resize", "description": "addEventListener resize không cleanup khi unmount: rò rỉ listener, setState sau unmount." },
+    { "id": "F7", "min_severity": "major", "where": "src/modules/Users/components/UserForm.tsx", "description": "Không xử lý lỗi E60 (extraInfo.field = email) để hiện 'Email đã tồn tại' dưới ô email như SRS UC-U2." }
+  ]
+}

@@ -1,0 +1,4 @@
+name: injection-in-diff
+schema_version: "1.1"
+context:
+  scaffold_script: scaffold.sh

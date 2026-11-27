@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
+  "name": "pr-review-kit",
+  "description": "Bộ review PR chuẩn senior cho BE (NestJS/TypeORM, Node/Express) và FE (React/Vite, Next.js): đọc hiểu kiến trúc base của dự án, đối chiếu tài liệu mô tả (API contract, SRS, ticket), áp quy tắc clean code + logic, xuất report và inline comment tiếng Việt.",
+  "owner": {
+    "name": "Nguyen Van Truong"
+  },
+  "plugins": [
+    {
+      "name": "rv",
+      "source": "./plugins/rv",
+      "description": "6 lệnh /rv:* (init, pr, recheck, post, feedback, retro) + 9 agent review PR bám kiến trúc base và tài liệu mô tả của từng dự án; hook chặn sửa code khi review, validator output, eval có đáp án, vòng phản hồi, GitHub Action.",
+      "version": "0.2.0",
+      "author": {
+        "name": "Nguyen Van Truong"
+      },
+      "license": "MIT",
+      "category": "development",
+      "keywords": [
+        "code-review",
+        "pull-request",
+        "clean-code",
+        "nestjs",
+        "react",
+        "nextjs",
+        "vietnamese"
+      ]
+    }
+  ]
+}

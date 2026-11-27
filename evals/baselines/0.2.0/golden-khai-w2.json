@@ -1,0 +1,32 @@
+{
+  "case": "khai-w2",
+  "version": "0.2.0",
+  "at": "2026-11-27T09:56:50.200Z",
+  "minutes": 39.7,
+  "cost_usd": 16.434134400000005,
+  "critical": {
+    "total": 2,
+    "found_at_level": 2,
+    "found_any_level": 2,
+    "recall": 1,
+    "missed": [],
+    "under_rated": []
+  },
+  "major": {
+    "total": 8,
+    "found_at_level": 2,
+    "found_any_level": 6,
+    "recall": 0.25,
+    "missed": [
+      "🟠-3",
+      "🟠-8"
+    ],
+    "under_rated": [
+      "🟠-2",
+      "🟠-4",
+      "🟠-5",
+      "🟠-6"
+    ]
+  },
+  "extra_findings": 1
+}
