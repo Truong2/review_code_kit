@@ -198,6 +198,15 @@ export function buildContext(repo, target, { remote: preferred } = {}) {
   };
 }
 
+/** Ngữ cảnh API của repo (không cần PR): dùng để tạo label, kiểm token. */
+export function repoContext(repo, { remote: preferred } = {}) {
+  const profile = readProfile(repo);
+  const remote = pickRemote(listRemotes(repo), {}, preferred);
+  if (!remote?.host || !remote?.project) throw new Error('Không tìm thấy remote GitHub/GitLab (origin) trong repo này.');
+  const provider = providerOfHost(remote.host, profile.provider);
+  return { provider, host: remote.host, project: remote.project, remote: remote.name, api: apiBase(provider, remote.host, profile.api_url) };
+}
+
 export async function resolveTarget(repo, target, opts = {}) {
   const ctx = buildContext(repo, target, opts);
   let meta = null;

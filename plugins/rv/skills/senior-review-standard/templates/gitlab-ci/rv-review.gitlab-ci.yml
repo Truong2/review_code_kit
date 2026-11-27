@@ -1,23 +1,45 @@
-# Review MR tự động bằng plugin rv (pr-review-kit). Cài bằng `/rv:init --ci` (repo GitLab).
-# Thêm vào .gitlab-ci.yml của dự án:   include: { local: '.gitlab/rv-review.gitlab-ci.yml' }
+# Review MR bằng plugin rv (pr-review-kit). Cài bằng `/rv:init --ci`.
+# Thêm vào .gitlab-ci.yml của dự án:
+#   include:
+#     - local: '.gitlab/rv-review.gitlab-ci.yml'
 #
-# Cần (Settings → CI/CD → Variables, masked + protected tuỳ chính sách):
+# CÁCH BẬT TRÊN TỪNG MR
+#   - Bấm một lần:   mở MR → tab Pipelines → job "rv-review" (▶ manual) → Run.
+#   - Tự động:       gắn label `rv-auto-review` vào MR → mỗi lần push sẽ review lại. Comment đã có không bị đăng trùng,
+#                    comment tổng "Review tự động (rv)" được cập nhật tại chỗ.
+#   - Mode intern:   gắn thêm label `rv-intern`.
+#   Gỡ label `rv-auto-review` để tắt; nút manual vẫn còn.
+#
+# CẦN (Settings → CI/CD → Variables, nên bật Masked):
 #   ANTHROPIC_API_KEY   khoá API Claude
-#   RV_GITLAB_TOKEN     Project/Personal Access Token scope `api` (để đọc MR và đăng comment)
-#   RV_KIT_REPO         URL git của repo pr-review-kit (kèm token đọc nếu private)
+#   RV_GITLAB_TOKEN     Project Access Token (role Developer, scope `api`) để đọc MR và đăng comment
+#   RV_KIT_REPO         URL git của repo pr-review-kit (kèm token đọc nếu repo kit private)
+# Project phải có pipeline cho MR (merge_request_event) và một GitLab Runner chạy được image Docker.
+# Nếu .gitlab-ci.yml có `workflow: rules`, phải cho phép: `- if: $CI_PIPELINE_SOURCE == "merge_request_event"`.
 # Commit sẵn .review/profile.md + .review/project-context.md (chạy /rv:init trên máy trước).
 #
-# An toàn: chỉ chạy cho MR cùng project (không chạy MR từ fork), chỉ đăng comment, không approve/merge.
+# AN TOÀN: không chạy cho MR từ fork; chỉ đăng comment, không approve/merge; hook của plugin chặn sửa code khi review.
 rv-review:
-  stage: test
+  stage: .post
   image: node:22
-  rules:
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_SOURCE_PROJECT_ID == $CI_PROJECT_ID && $CI_MERGE_REQUEST_DRAFT != "true"'
+  interruptible: true
+  timeout: 60m
   variables:
     GIT_DEPTH: "0"
     RV_MODE: team
-  timeout: 45m
+  rules:
+    - if: '$CI_PIPELINE_SOURCE != "merge_request_event"'
+      when: never
+    - if: '$CI_MERGE_REQUEST_SOURCE_PROJECT_ID != $CI_PROJECT_ID'
+      when: never
+    - if: '$CI_MERGE_REQUEST_LABELS =~ /(^|,)rv-auto-review(,|$)/ && $CI_MERGE_REQUEST_DRAFT != "true"'
+      when: on_success
+      allow_failure: true
+    - when: manual
+      allow_failure: true
   script:
+    - case ",$CI_MERGE_REQUEST_LABELS," in *,rv-intern,*) RV_MODE=intern ;; esac
+    - echo "rv-review MR !$CI_MERGE_REQUEST_IID (mode $RV_MODE)"
     - git fetch origin "$CI_MERGE_REQUEST_TARGET_BRANCH_NAME"
     - if [ -f pnpm-lock.yaml ]; then corepack enable && pnpm install --frozen-lockfile; elif [ -f yarn.lock ]; then corepack enable && yarn install --frozen-lockfile; elif [ -f package-lock.json ]; then npm ci; fi
     - npm install -g @anthropic-ai/claude-code

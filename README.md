@@ -10,6 +10,7 @@ Kết quả là report và inline comment tiếng Việt, đăng thẳng đượ
 - **Stack:** NestJS/TypeORM, Node/Express, React (Vite), Next.js.
 - **Nguồn PR:** GitHub, GitLab (gitlab.com và tự host), branch local.
 - **Phiên bản:** xem [CHANGELOG.md](CHANGELOG.md). Quy tắc quản lý rule: [RULES-POLICY.md](RULES-POLICY.md).
+- **Hướng dẫn sử dụng từ đầu đến cuối** (cài, token, khởi tạo, review, đăng, recheck, feedback, CI, xử lý sự cố): [docs/HUONG-DAN-SU-DUNG.md](docs/HUONG-DAN-SU-DUNG.md).
 
 ---
 
@@ -326,10 +327,11 @@ review-<branch>-recheck.md              kết quả vòng sau
 
 | | GitHub | GitLab |
 |---|---|---|
-| Đơn vị | Một review, event `COMMENT` | Mỗi comment một discussion + một note tổng |
+| Đơn vị | Một review `COMMENT` chứa comment theo dòng **mới** + một issue comment tổng (cập nhật tại chỗ) | Mỗi comment mới một discussion + một note tổng (cập nhật tại chỗ) |
 | Vị trí | `line` (+ `start_line`), side RIGHT | `position` với `new_line`; dòng context thêm `old_line`; `base/start/head_sha` từ `diff_refs` |
 | Suggestion | ` ```suggestion ` | Tự đổi sang ` ```suggestion:-n+0 ` |
-| Dòng ngoài diff / tiêu đề lệch mẫu | Chuyển vào thân review | Chuyển vào note tổng; discussion bị GitLab từ chối cũng dồn vào đây |
+| Dòng ngoài diff / tiêu đề lệch mẫu | Chuyển vào comment tổng | Chuyển vào note tổng; discussion bị GitLab từ chối cũng dồn vào đây |
+| Chạy lại | Bỏ comment đã có (vân tay `rv:fp`), cập nhật comment tổng | Như GitHub |
 
 ---
 
@@ -405,13 +407,19 @@ Trước khi bump minor/major, chạy profile `gate` và ghi kết quả vào CH
 
 ## 12. Review tự động trên CI
 
-`/rv:init --ci` chọn template theo provider. Template không chạy với PR/MR draft hoặc từ fork, và chỉ đăng comment.
+`/rv:init --ci` cài pipeline theo provider và tạo hai label công tắc (`ci-setup.mjs labels`). **Review bật theo từng PR/MR**, không chạy mặc định:
 
-| | GitHub Actions | GitLab CI |
+| | GitLab CI | GitHub Actions |
 |---|---|---|
-| File cài | `.github/workflows/rv-review.yml` | `.gitlab/rv-review.gitlab-ci.yml` (tự thêm `include` vào `.gitlab-ci.yml`) |
-| Biến cần khai | `ANTHROPIC_API_KEY`, `RV_KIT_REPO` (+ `RV_KIT_TOKEN` nếu kit private) | `ANTHROPIC_API_KEY`, `RV_GITLAB_TOKEN` (scope `api`), `RV_KIT_REPO` |
-| Lệnh chạy | `/rv:pr <số> --post --yes-ci` | `/rv:pr !<iid> --post --yes-ci` |
+| File cài | `.gitlab/rv-review.gitlab-ci.yml` (tự thêm `include` vào `.gitlab-ci.yml`) | `.github/workflows/rv-review.yml` |
+| Chạy một lần | Job manual ▶ `rv-review` trong pipeline của MR | Comment `/rv review` (Owner/Member/Collaborator) hoặc *Run workflow* |
+| Tự động mỗi lần push | Label `rv-auto-review` | Label `rv-auto-review` |
+| Mode intern | Label `rv-intern` | Label `rv-intern` hoặc `/rv review intern` |
+| Bị chặn | MR từ fork; draft không tự chạy | PR từ fork; draft không tự chạy; người ngoài không kích hoạt được bằng comment |
+| Biến cần khai | `ANTHROPIC_API_KEY`, `RV_GITLAB_TOKEN` (Project Access Token, scope `api`), `RV_KIT_REPO` | `ANTHROPIC_API_KEY`, `RV_KIT_REPO` (+ `RV_KIT_TOKEN` nếu kit private) |
+| Lệnh chạy bên trong | `/rv:pr !<iid> --post --yes-ci` | `/rv:pr #<số> --post --yes-ci` |
+
+**Chạy lại không spam.** Mỗi comment theo dòng mang vân tay ẩn `<!-- rv:fp=… -->`, băm từ file + rule + nội dung dòng code. Lần chạy sau bỏ qua comment đã có. Comment tổng (`<!-- rv:summary -->`) được cập nhật tại chỗ (GitLab `PUT notes`, GitHub `PATCH issue comment`) thay vì đăng mới.
 
 Repo kit có CI riêng: `.github/workflows/ci.yml` chạy unit test, kiểm index và validate plugin; `evals.yml` chạy eval trên Linux, kích hoạt thủ công.
 
@@ -437,7 +445,7 @@ pr-review-kit/
       templates/     profile · project-context · report · inline-comments · recheck
                      github-action/ · gitlab-ci/
       scripts/       pr-source · context-fingerprint · validate-output · check-lines
-                     post-review · feedback · build-rules-index
+                     post-review · feedback · build-rules-index · ci-setup (label công tắc)
   evals/             fixtures/ (be-mini, fe-mini) · <case>/ (sinh bởi build-cases.mjs)
                      run.mjs · scaffold-lib.mjs · golden/ · baselines/
   tests/             unit test (node --test)

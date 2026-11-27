@@ -133,7 +133,98 @@ test('GitLab payload: dòng thêm chỉ có new_line, dòng context có old_line
   assert.equal(gl.discussions[1].position.old_line, 11);
   assert.match(gl.note, /Hai hunk/);
   const gh = post.buildGithubReview(parsed, lineInfo, 'h');
-  assert.equal(gh.payload.event, 'COMMENT');
-  assert.deepEqual(gh.payload.comments[0], { path: 'src/a.ts', line: 4, side: 'RIGHT', body: gh.payload.comments[0].body, start_line: 2, start_side: 'RIGHT' });
-  assert.match(gh.payload.comments[0].body, /```suggestion\n/, 'GitHub giữ cú pháp suggestion gốc');
+  const { body: ghBody, fp, ...ghFirst } = gh.comments[0];
+  assert.deepEqual(ghFirst, { path: 'src/a.ts', line: 4, side: 'RIGHT', start_line: 2, start_side: 'RIGHT' });
+  assert.match(ghBody, /```suggestion\n/, 'GitHub giữ cú pháp suggestion gốc');
+  assert.match(ghBody, new RegExp(`<!-- rv:fp=${fp} -->$`));
+});
+
+test('vân tay: không đổi khi dòng xê dịch, đổi khi code tại đó đổi hoặc khác rule', () => {
+  assert.equal(post.ruleOf('🔴 (🔴-1) · NEST-28'), 'NEST-28');
+  assert.equal(post.ruleOf('🟠 (🟠-2) · NEST-7, L-1.4'), 'L-1.4');
+  assert.equal(post.ruleOf('👍'), '👍');
+  const a = post.fingerprint('src/a.ts', 'NEST-7', '  findOne(@Param("id") id: string) {');
+  assert.equal(a, post.fingerprint('src/a.ts', 'NEST-7', 'findOne(@Param("id")   id: string) {'), 'khác khoảng trắng vẫn cùng vân tay');
+  assert.notEqual(a, post.fingerprint('src/a.ts', 'NEST-7', 'findOne(@Param("id", ParseUUIDPipe) id: string) {'));
+  assert.notEqual(a, post.fingerprint('src/a.ts', 'SEC-2', '  findOne(@Param("id") id: string) {'));
+});
+
+/** API giả: lưu discussions/notes/comments trong bộ nhớ, ghi lại mọi lời gọi. */
+function fakeApi(provider) {
+  const state = { discussions: [], issueComments: [], reviewComments: [], calls: [] };
+  let id = 100;
+  const request = async (method, path, body) => {
+    state.calls.push(`${method} ${path.replace(/\?.*$/, '')}`);
+    if (method === 'GET') {
+      if (/\/discussions$/.test(path.split('?')[0])) return state.discussions;
+      if (/\/pulls\/\d+\/comments$/.test(path.split('?')[0])) return state.reviewComments;
+      if (/\/issues\/\d+\/comments$/.test(path.split('?')[0])) return state.issueComments;
+      return [];
+    }
+    if (method === 'POST' && path.endsWith('/discussions')) state.discussions.push({ notes: [{ id: ++id, body: body.body }] });
+    else if (method === 'POST' && path.endsWith('/notes')) state.discussions.push({ notes: [{ id: ++id, body: body.body }] });
+    else if (method === 'PUT' && /\/notes\/\d+$/.test(path)) {
+      const nid = Number(path.split('/').pop());
+      for (const d of state.discussions) for (const n of d.notes) if (n.id === nid) n.body = body.body;
+    } else if (method === 'POST' && path.endsWith('/reviews')) body.comments.forEach((c) => state.reviewComments.push({ body: c.body }));
+    else if (method === 'POST' && /\/issues\/\d+\/comments$/.test(path)) state.issueComments.push({ id: ++id, body: body.body });
+    else if (method === 'PATCH') state.issueComments.find((c) => c.id === Number(path.split('/').pop())).body = body.body;
+    return { id };
+  };
+  return { request, state, provider };
+}
+
+const PARSED = {
+  comments: [
+    { id: 'C01', path: 'src/a.ts', start: 2, end: 4, label: '🔴 (🔴-1) · NEST-28', body: 'Sai.' },
+    { id: 'C02', path: 'src/b.ts', start: 11, end: 11, label: '🟠 (🟠-1) · SEC-2', body: 'IDOR.' },
+  ],
+  general: [{ id: 'G1', title: 'Kết luận', body: 'Request changes.' }],
+  unparsed: [],
+};
+const lineText = (path, line) => `${path}:${line}`;
+
+test('GitLab: lần đầu đăng đủ + tạo note tổng; push lại không đăng trùng, cập nhật note tổng tại chỗ', async () => {
+  const api = fakeApi('gitlab');
+  const lineInfo = post.parseDiffLineInfo(SAMPLE_DIFF);
+  const pr = { project: 'team/backend', number: 3 };
+  const built = post.buildGitlabDiscussions(PARSED, lineInfo, { base_sha: 'b', start_sha: 's', head_sha: 'h1' }, lineText);
+  const r1 = await post.publish('gitlab', api.request, pr, built, { now: new Date('2026-11-27T10:00:00Z') });
+  assert.deepEqual({ posted: r1.posted, skipped: r1.skipped, summary: r1.summary }, { posted: 2, skipped: 0, summary: 'created' });
+  const notesAfter1 = api.state.discussions.length;
+
+  const built2 = post.buildGitlabDiscussions(PARSED, lineInfo, { base_sha: 'b', start_sha: 's', head_sha: 'h2' }, lineText);
+  const r2 = await post.publish('gitlab', api.request, pr, built2, { now: new Date('2026-11-27T11:00:00Z') });
+  assert.deepEqual({ posted: r2.posted, skipped: r2.skipped, summary: r2.summary }, { posted: 0, skipped: 2, summary: 'updated' });
+  assert.equal(api.state.discussions.length, notesAfter1, 'không thêm discussion/note mới');
+  const summaryNote = api.state.discussions.flatMap((d) => d.notes).find((n) => n.body.includes(post.SUMMARY_MARKER));
+  assert.match(summaryNote.body, /head `h2`/);
+  assert.match(summaryNote.body, /đã có từ lần trước: 2/);
+});
+
+test('GitLab: discussion bị từ chối thì dồn vào note tổng, không mất', async () => {
+  const api = fakeApi('gitlab');
+  const failing = async (method, path, body) => {
+    if (method === 'POST' && path.endsWith('/discussions') && body.body.includes('IDOR')) throw new Error('400 line_code invalid');
+    return api.request(method, path, body);
+  };
+  const built = post.buildGitlabDiscussions(PARSED, post.parseDiffLineInfo(SAMPLE_DIFF), { base_sha: 'b', start_sha: 's', head_sha: 'h' }, lineText);
+  const r = await post.publish('gitlab', failing, { project: 'p', number: 1 }, built);
+  assert.equal(r.posted, 1);
+  assert.equal(r.failed.length, 1);
+  const summaryNote = api.state.discussions.flatMap((d) => d.notes).find((n) => n.body.includes(post.SUMMARY_MARKER));
+  assert.match(summaryNote.body, /IDOR/);
+});
+
+test('GitHub: review chỉ chứa comment mới; comment tổng là issue comment, lần sau PATCH', async () => {
+  const api = fakeApi('github');
+  const lineInfo = post.parseDiffLineInfo(SAMPLE_DIFF);
+  const pr = { project: 'acme/api', number: 42 };
+  const r1 = await post.publish('github', api.request, pr, post.buildGithubReview(PARSED, lineInfo, 'h1', lineText));
+  assert.deepEqual({ posted: r1.posted, summary: r1.summary }, { posted: 2, summary: 'created' });
+  const r2 = await post.publish('github', api.request, pr, post.buildGithubReview(PARSED, lineInfo, 'h2', lineText));
+  assert.deepEqual({ posted: r2.posted, skipped: r2.skipped, summary: r2.summary }, { posted: 0, skipped: 2, summary: 'updated' });
+  assert.equal(api.state.calls.filter((c) => c.endsWith('/reviews')).length, 1, 'không tạo review rỗng ở lần 2');
+  assert.ok(api.state.calls.some((c) => c.startsWith('PATCH /repos/acme/api/issues/comments/')));
+  assert.ok(!api.state.calls.some((c) => /APPROVE|merge/i.test(c)));
 });

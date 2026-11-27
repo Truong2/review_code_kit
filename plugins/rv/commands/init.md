@@ -44,10 +44,20 @@ node "${CLAUDE_PLUGIN_ROOT}/skills/senior-review-standard/scripts/pr-source.mjs"
    - `api_error` báo thiếu token: hướng dẫn tạo token và đặt biến môi trường. **Không** hỏi người dùng dán token vào chat, không ghi token vào file nào.
      - GitLab: Personal Access Token (User Settings → Access Tokens), scope `read_api` để review, `api` để đăng comment; đặt biến `GITLAB_TOKEN`.
      - GitHub: fine-grained token (Pull requests: Read and write); đặt biến `GITHUB_TOKEN`.
-5. `--ci`, chọn theo provider:
+5. `--ci`: cài "công tắc" review trên từng PR/MR, chọn theo provider.
    - GitHub: copy `${CLAUDE_PLUGIN_ROOT}/skills/senior-review-standard/templates/github-action/rv-review.yml` vào `REPO_ROOT/.github/workflows/rv-review.yml`.
-   - GitLab: copy `${CLAUDE_PLUGIN_ROOT}/skills/senior-review-standard/templates/gitlab-ci/rv-review.gitlab-ci.yml` vào `REPO_ROOT/.gitlab/rv-review.gitlab-ci.yml`. **Không** sửa `.gitlab-ci.yml` của dự án: nhắc người dùng tự thêm `include: { local: '.gitlab/rv-review.gitlab-ci.yml' }`.
-   - File đã có thì hỏi trước khi ghi đè. Nhắc các biến/secret cần thêm (ghi ở đầu file template) và commit.
+   - GitLab: copy `${CLAUDE_PLUGIN_ROOT}/skills/senior-review-standard/templates/gitlab-ci/rv-review.gitlab-ci.yml` vào `REPO_ROOT/.gitlab/rv-review.gitlab-ci.yml`. **Không** sửa `.gitlab-ci.yml` của dự án: nhắc người dùng tự thêm `include: { local: '.gitlab/rv-review.gitlab-ci.yml' }`. Nếu `.gitlab-ci.yml` có `workflow: rules`, kiểm xem đã cho phép `merge_request_event` chưa và nhắc nếu chưa.
+   - File đã có thì hỏi trước khi ghi đè.
+   - **Label công tắc:** hỏi bằng AskUserQuestion *"Tạo label rv-auto-review và rv-intern trên <project>?"*. Đồng ý thì chạy lệnh dưới (cần token có quyền ghi). Không có token hoặc lỗi 403: hướng dẫn tạo tay trong Settings → Labels.
+
+```bash
+node "${CLAUDE_PLUGIN_ROOT}/skills/senior-review-standard/scripts/ci-setup.mjs" labels --repo "<REPO_ROOT>"
+```
+
+   - Nhắc biến/secret cần khai (ghi ở đầu file template) và cách bật trên từng PR/MR:
+     - GitLab: nút ▶ `rv-review` trong pipeline của MR, hoặc label `rv-auto-review`;
+     - GitHub: comment `/rv review`, hoặc label `rv-auto-review`.
+   - Rồi commit.
 6. Trả lời người dùng ngắn gọn:
    - file đã tạo;
    - base dùng làm chuẩn;

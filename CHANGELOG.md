@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.3.0 (2026-11-27)
+
+**Công tắc review trên từng PR/MR**
+- GitLab CI: job `rv-review` ở stage `.post`. Mặc định là nút ▶ manual trên pipeline MR; label `rv-auto-review` cho review tự động mỗi lần push; label `rv-intern` đổi mode. Không chạy MR từ fork; draft không tự chạy.
+- GitHub Actions: comment `/rv review [intern]` (Owner/Member/Collaborator, bot thả 👀), label `rv-auto-review`, hoặc *Run workflow* với số PR. Job `gate` quyết định chạy, job `review` checkout `refs/pull/<n>/head`.
+- `scripts/ci-setup.mjs labels`: tạo label công tắc idempotent (GitLab 409 / GitHub 422 coi như đã có); `/rv:init --ci` hỏi trước khi tạo.
+
+**Không spam khi chạy lại**
+- Comment theo dòng mang vân tay `<!-- rv:fp=… -->` (file + rule + nội dung dòng code); lần sau bỏ comment đã có.
+- Comment tổng `<!-- rv:summary -->` cập nhật tại chỗ (GitLab `PUT notes`, GitHub `PATCH` issue comment), ghi head sha, thời gian, số comment mới/đã có.
+- **Thay đổi hành vi GitHub:** phần tổng chuyển từ thân review sang một issue comment; review chỉ chứa comment theo dòng mới (không tạo review rỗng).
+
+**Kiểm chứng**
+- 72 unit test: chạy thật đoạn `github-script` của workflow với các sự kiện giả (label, comment, fork, draft, dispatch), rule label GitLab, chống trùng/cập nhật tổng trên API giả của cả hai provider. YAML của template hợp lệ.
+- Chưa chạy trên GitLab/GitHub thật (cần token, runner và `ANTHROPIC_API_KEY`).
+
 ## 0.2.0 (2026-11-27)
 
 **Đúng**

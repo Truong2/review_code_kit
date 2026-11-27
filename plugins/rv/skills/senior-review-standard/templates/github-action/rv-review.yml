@@ -1,45 +1,96 @@
-# Review PR tự động bằng plugin rv (pr-review-kit). Cài bằng `/rv:init --ci`.
+# Review PR bằng plugin rv (pr-review-kit). Cài bằng `/rv:init --ci`.
 #
-# Cần:
-#   - secret ANTHROPIC_API_KEY
-#   - sửa RV_KIT_REPO thành repo chứa pr-review-kit (dạng owner/name). Repo kit private thì thêm
-#     secret RV_KIT_TOKEN (PAT chỉ đọc repo kit).
-#   - commit .review/profile.md + .review/project-context.md (chạy /rv:init trên máy trước).
+# CÁCH BẬT TRÊN TỪNG PR
+#   - Bấm một lần:   comment `/rv review` trên PR (chỉ OWNER/MEMBER/COLLABORATOR), hoặc `/rv review intern`.
+#                    Hoặc tab Actions → rv-review → Run workflow → nhập số PR.
+#   - Tự động:       gắn label `rv-auto-review` → review ngay và mỗi lần push sau đó. Comment đã có không bị đăng trùng,
+#                    comment tổng "Review tự động (rv)" được cập nhật tại chỗ.
+#   - Mode intern:   gắn thêm label `rv-intern`.
 #
-# An toàn:
-#   - PR từ fork bị bỏ qua (GitHub không cấp secret cho fork, và không chạy code lạ với quyền ghi).
-#   - Review chỉ đăng bằng event COMMENT, không approve/request changes.
-#   - Hook của plugin chặn sửa code / đổi nhánh / ghi DB trong lúc review.
+# CẦN: secret ANTHROPIC_API_KEY; sửa RV_KIT_REPO (repo kit private thì thêm secret RV_KIT_TOKEN);
+#      commit sẵn .review/profile.md + .review/project-context.md.
+# AN TOÀN: không chạy PR từ fork (trừ khi người có quyền chạy tay qua Run workflow); chỉ đăng comment, không approve/merge.
 name: rv-review
 
 on:
   pull_request:
-    types: [opened, synchronize, ready_for_review]
-
-concurrency:
-  group: rv-review-${{ github.event.pull_request.number }}
-  cancel-in-progress: true
+    types: [opened, synchronize, reopened, ready_for_review, labeled]
+  issue_comment:
+    types: [created]
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: "Số PR cần review"
+        required: true
+      mode:
+        description: "team | intern"
+        default: team
 
 permissions:
   contents: read
   pull-requests: write
+  issues: write
+
+concurrency:
+  group: rv-review-${{ github.event.pull_request.number || github.event.issue.number || github.event.inputs.pr }}
+  cancel-in-progress: true
 
 env:
   RV_KIT_REPO: OWNER/pr-review-kit # TODO: sửa
-  RV_MODE: team # team | intern
 
 jobs:
-  review:
-    if: >-
-      github.event.pull_request.draft == false &&
-      github.event.pull_request.head.repo.full_name == github.repository
+  gate:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    outputs:
+      run: ${{ steps.decide.outputs.run }}
+      pr: ${{ steps.decide.outputs.pr }}
+      mode: ${{ steps.decide.outputs.mode }}
+    steps:
+      - id: decide
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const LABEL = 'rv-auto-review';
+            const full = `${context.repo.owner}/${context.repo.repo}`;
+            let run = false, pr = '', mode = 'team';
+            if (context.eventName === 'pull_request') {
+              const p = context.payload.pull_request;
+              const labels = p.labels.map((l) => l.name);
+              const sameRepo = p.head.repo && p.head.repo.full_name === full;
+              const labelEvent = context.payload.action === 'labeled';
+              run = sameRepo && !p.draft && labels.includes(LABEL) && (!labelEvent || context.payload.label.name === LABEL);
+              pr = p.number;
+              if (labels.includes('rv-intern')) mode = 'intern';
+            } else if (context.eventName === 'issue_comment') {
+              const c = context.payload.comment;
+              const issue = context.payload.issue;
+              const allowed = ['OWNER', 'MEMBER', 'COLLABORATOR'].includes(c.author_association);
+              if (issue.pull_request && /^\/rv\s+review\b/.test(c.body.trim()) && allowed) {
+                const { data: p } = await github.rest.pulls.get({ ...context.repo, pull_number: issue.number });
+                run = Boolean(p.head.repo && p.head.repo.full_name === full);
+                pr = issue.number;
+                if (/\bintern\b/.test(c.body) || p.labels.some((l) => l.name === 'rv-intern')) mode = 'intern';
+                await github.rest.reactions.createForIssueComment({ ...context.repo, comment_id: c.id, content: run ? 'eyes' : 'confused' });
+              }
+            } else if (context.eventName === 'workflow_dispatch') {
+              pr = context.payload.inputs.pr;
+              mode = context.payload.inputs.mode || 'team';
+              run = true;
+            }
+            core.setOutput('run', String(run));
+            core.setOutput('pr', String(pr));
+            core.setOutput('mode', mode);
+
+  review:
+    needs: gate
+    if: needs.gate.outputs.run == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-          ref: ${{ github.event.pull_request.head.sha }}
+          ref: refs/pull/${{ needs.gate.outputs.pr }}/head
 
       - uses: actions/setup-node@v4
         with:
@@ -53,10 +104,10 @@ jobs:
 
       - name: Cài Claude Code + plugin rv
         env:
-          GH_TOKEN: ${{ secrets.RV_KIT_TOKEN || github.token }}
+          KIT_TOKEN: ${{ secrets.RV_KIT_TOKEN }}
         run: |
           npm install -g @anthropic-ai/claude-code
-          git config --global url."https://x-access-token:${GH_TOKEN}@github.com/".insteadOf "https://github.com/"
+          if [ -n "$KIT_TOKEN" ]; then git config --global url."https://x-access-token:${KIT_TOKEN}@github.com/${RV_KIT_REPO}".insteadOf "https://github.com/${RV_KIT_REPO}"; fi
           claude plugin marketplace add "${RV_KIT_REPO}"
           claude plugin install rv@pr-review-kit
 
@@ -64,13 +115,13 @@ jobs:
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           GH_TOKEN: ${{ github.token }}
-          PR: ${{ github.event.pull_request.number }}
+          PR: ${{ needs.gate.outputs.pr }}
+          MODE: ${{ needs.gate.outputs.mode }}
         run: |
-          git fetch origin "${{ github.event.pull_request.base.ref }}"
-          claude -p "/rv:pr ${PR} --mode ${RV_MODE} --post --yes-ci" \
+          claude -p "/rv:pr #${PR} --mode ${MODE} --post --yes-ci" \
             --permission-mode acceptEdits \
             --allowedTools "Read" "Glob" "Grep" "Write" "Edit" "Agent" \
-              "Bash(git:*)" "Bash(node:*)" "Bash(gh:*)" "Bash(pnpm:*)" "Bash(npm:*)" "Bash(yarn:*)" "Bash(npx:*)" \
+              "Bash(git:*)" "Bash(node:*)" "Bash(pnpm:*)" "Bash(npm:*)" "Bash(yarn:*)" "Bash(npx:*)" \
               "Bash(nl:*)" "Bash(ls:*)" "Bash(cat:*)" "Bash(grep:*)" "Bash(find:*)" "Bash(mkdir:*)" "Bash(wc:*)" \
               "Bash(head:*)" "Bash(sed:*)" "Bash(tail:*)" "Bash(mv:*)"
 
@@ -78,7 +129,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: rv-review-${{ github.event.pull_request.number }}
+          name: rv-review-${{ needs.gate.outputs.pr }}
           path: |
             review-*.md
             .review/runs/

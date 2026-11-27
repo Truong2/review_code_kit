@@ -57,7 +57,8 @@ test('agent: đủ name/description/model/tools, dùng allowlist, skill tồn t�
 });
 
 test('agent được command nhắc tới đều tồn tại', () => {
-  const agents = new Set(readdirSync(join(PLUGIN, 'agents')).map((f) => f.replace(/\.md$/, '')));
+  // Tên job CI / label công tắc cũng có dạng rv-*, không phải agent.
+  const agents = new Set([...readdirSync(join(PLUGIN, 'agents')).map((f) => f.replace(/\.md$/, '')), 'rv-review', 'rv-auto-review', 'rv-intern']);
   for (const f of readdirSync(join(PLUGIN, 'commands'))) {
     const text = readFileSync(join(PLUGIN, 'commands', f), 'utf8');
     assert.ok(frontmatter(join(PLUGIN, 'commands', f)).description, `${f} thiếu description`);
