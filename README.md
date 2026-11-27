@@ -9,57 +9,31 @@ Kết quả là report và inline comment tiếng Việt, đăng thẳng đượ
 
 - **Stack:** NestJS/TypeORM, Node/Express, React (Vite), Next.js.
 - **Nguồn PR:** GitHub, GitLab (gitlab.com và tự host), branch local.
-- **Phiên bản:** xem [CHANGELOG.md](CHANGELOG.md). Quy tắc quản lý rule: [RULES-POLICY.md](RULES-POLICY.md).
-- **Hướng dẫn sử dụng từ đầu đến cuối** (cài, token, khởi tạo, review, đăng, recheck, feedback, CI, xử lý sự cố): [docs/HUONG-DAN-SU-DUNG.md](docs/HUONG-DAN-SU-DUNG.md).
+- **Cài đặt và sử dụng từ đầu đến cuối:** [docs/HUONG-DAN-SU-DUNG.md](docs/HUONG-DAN-SU-DUNG.md). Tài liệu này mô tả kiến trúc.
+- **Phiên bản:** [CHANGELOG.md](CHANGELOG.md). Quy tắc quản lý rule: [RULES-POLICY.md](RULES-POLICY.md).
 
 ---
 
 ## Mục lục
 
-1. [Bắt đầu nhanh](#1-bắt-đầu-nhanh)
-2. [Kiến trúc tổng quan](#2-kiến-trúc-tổng-quan)
-3. [Mô hình nguồn chuẩn](#3-mô-hình-nguồn-chuẩn)
-4. [Luồng review `/rv:pr`](#4-luồng-review-rvpr)
-5. [Project context](#5-project-context)
-6. [Team agent](#6-team-agent)
-7. [Dữ liệu và artifact](#7-dữ-liệu-và-artifact)
-8. [Kết nối GitHub / GitLab](#8-kết-nối-github--gitlab)
-9. [Mô hình an toàn](#9-mô-hình-an-toàn)
-10. [Chất lượng và vòng học](#10-chất-lượng-và-vòng-học)
-11. [Tham chiếu lệnh](#11-tham-chiếu-lệnh)
-12. [Review tự động trên CI](#12-review-tự-động-trên-ci)
-13. [Cấu trúc thư mục](#13-cấu-trúc-thư-mục)
-14. [Mở rộng và bảo trì](#14-mở-rộng-và-bảo-trì)
-15. [Giới hạn đã biết](#15-giới-hạn-đã-biết)
+1. [Kiến trúc tổng quan](#1-kiến-trúc-tổng-quan)
+2. [Mô hình nguồn chuẩn](#2-mô-hình-nguồn-chuẩn)
+3. [Luồng review `/rv:pr`](#3-luồng-review-rvpr)
+4. [Project context](#4-project-context)
+5. [Team agent](#5-team-agent)
+6. [Dữ liệu và artifact](#6-dữ-liệu-và-artifact)
+7. [Kết nối GitHub / GitLab](#7-kết-nối-github--gitlab)
+8. [Mô hình an toàn](#8-mô-hình-an-toàn)
+9. [Chất lượng và vòng học](#9-chất-lượng-và-vòng-học)
+10. [Tham chiếu lệnh](#10-tham-chiếu-lệnh)
+11. [Review tự động trên CI](#11-review-tự-động-trên-ci)
+12. [Cấu trúc thư mục](#12-cấu-trúc-thư-mục)
+13. [Mở rộng và bảo trì](#13-mở-rộng-và-bảo-trì)
+14. [Giới hạn đã biết](#14-giới-hạn-đã-biết)
 
 ---
 
-## 1. Bắt đầu nhanh
-
-**Cài đặt**
-
-```text
-/plugin marketplace add d:\Projects\template\pr-review-kit
-/plugin install rv@pr-review-kit
-```
-
-**Yêu cầu**
-- `git` và `node` ≥ 20.
-- Token GitLab/GitHub trong biến môi trường, nếu cần đọc metadata PR/MR hoặc đăng comment (mục 8).
-
-**Ba bước dùng lần đầu trong một repo**
-
-```text
-/rv:init --base main                 # đọc hiểu kiến trúc trên nhánh base → .review/
-/rv:pr !12 --mode team               # review MR !12 (hoặc dán link PR/MR, hoặc tên branch)
-/rv:pr !12 --post                    # đăng review lên MR sau khi xác nhận
-```
-
-Sau `/rv:init`, hãy **đọc lại, sửa và commit** `.review/profile.md` cùng `.review/project-context.md`. Đây là "chuẩn" mà mọi lần review sau sẽ dùng.
-
----
-
-## 2. Kiến trúc tổng quan
+## 1. Kiến trúc tổng quan
 
 Kit là một plugin Claude Code gồm bốn lớp. Mỗi lớp có một trách nhiệm riêng:
 
@@ -106,14 +80,14 @@ flowchart TB
    - kiểm schema output;
    - gọi API GitHub/GitLab;
    - thống kê feedback.
-2. **Trạng thái nằm trong file.** Agent không thấy hội thoại của nhau, mọi bàn giao đi qua `RUN_DIR` (mục 7). Nhờ vậy lần chạy nào cũng xem lại và debug được.
+2. **Trạng thái nằm trong file.** Agent không thấy hội thoại của nhau, mọi bàn giao đi qua `RUN_DIR` (mục 6). Nhờ vậy lần chạy nào cũng xem lại và debug được.
 3. **Chuẩn của dự án đứng trên chuẩn chung.** Quy tắc riêng của từng repo nằm trong repo đó (`.review/`), không sửa plugin.
 4. **Quyền tối thiểu.** Agent khai báo allowlist `tools:`, còn hook chặn những gì prompt không đảm bảo được.
 5. **Đo được.** Unit test, eval có đáp án, golden trên PR thật, kèm vòng feedback/retro.
 
 ---
 
-## 3. Mô hình nguồn chuẩn
+## 2. Mô hình nguồn chuẩn
 
 Mỗi phát hiện phải dựa trên một nguồn chuẩn. Nguồn ở trên **ghi đè** nguồn ở dưới:
 
@@ -132,7 +106,7 @@ Mỗi phát hiện phải dựa trên một nguồn chuẩn. Nguồn ở trên *
 
 ---
 
-## 4. Luồng review `/rv:pr`
+## 3. Luồng review `/rv:pr`
 
 ```mermaid
 flowchart TD
@@ -173,7 +147,7 @@ flowchart TD
 
 ---
 
-## 5. Project context
+## 4. Project context
 
 `.review/project-context.md` là bản tóm tắt kiến trúc base của dự án, **có bằng chứng `file:dòng`**, ≤ 300 dòng. Mọi reviewer đều nạp file này.
 
@@ -211,7 +185,7 @@ flowchart LR
 
 ---
 
-## 6. Team agent
+## 5. Team agent
 
 | Agent | Model | Tools | Đầu vào | Đầu ra |
 |---|---|---|---|---|
@@ -238,7 +212,7 @@ Tên agent khi gọi là `rv:rv-*` (namespace của plugin). Mọi agent đều 
 
 ---
 
-## 7. Dữ liệu và artifact
+## 6. Dữ liệu và artifact
 
 **Trong repo dự án**
 
@@ -264,64 +238,19 @@ review-<branch>-inline-comments.md      comment theo file/dòng, có khối sugg
 review-<branch>-recheck.md              kết quả vòng sau
 ```
 
-**Schema finding** (đầy đủ ở `SKILL.md` §3):
-
-```json
-{
-  "id": "spec-1",
-  "agent": "rv-spec",
-  "file": "src/…",
-  "line": 42,
-  "end_line": 45,
-  "rule_id": "SPEC-2",
-  "severity": "critical|major|minor|suggestion|praise",
-  "title": "…",
-  "scenario": "…",
-  "evidence_code": "…",
-  "evidence_doc": "…",
-  "fix": "…",
-  "suggestion": "…",
-  "also_at": [],
-  "confidence": "high|medium|low"
-}
-```
-
-`line` tính ở phía file mới, tại head đang review. `evidence_doc` bắt buộc với `SPEC-*`/`PRJ-*`. `rule_id` phải tồn tại trong `references/rules-index.json`, trong project context, hoặc trong baseline khai trong profile.
-
-**Định dạng inline-comments** là một hợp đồng: `post-review.mjs` và `validate-output.mjs` parse theo đúng mẫu này. Đổi mẫu là thay đổi **major**.
-
-```text
-## <n>. `<đường dẫn file>`
-### C<nn> · dòng <a>–<b> · <icon> (<mã finding>) · <RULE-ID>
-## <n>. Comment chung
-### G<n> · <tiêu đề>
-```
+**Hai hợp đồng định dạng** mà script parse, đổi là thay đổi **major**:
+- **Schema finding:** `SKILL.md` §3. `line` tính ở phía file mới tại head; `evidence_doc` bắt buộc với `SPEC-*`/`PRJ-*`; `rule_id` phải có trong `rules-index.json`, project context hoặc baseline khai trong profile.
+- **Inline comments:** `templates/inline-comments.md`, parse bởi `post-review.mjs` và `validate-output.mjs`.
 
 ---
 
-## 8. Kết nối GitHub / GitLab
+## 7. Kết nối GitHub / GitLab
 
 `scripts/pr-source.mjs` lo phần lấy PR/MR. Script **không cần `gh` hay `glab`**: metadata lấy qua REST API, code lấy qua git remote sẵn có.
 
-| Bạn đưa | Hiểu là |
-|---|---|
-| `https://github.com/acme/api/pull/42` | PR GitHub (GitHub Enterprise: khai host trong `RV_GITHUB_HOSTS`) |
-| `https://git.ekotek.vn/nhom/du-an/-/merge_requests/3` | MR GitLab (gitlab.com hoặc tự host, group lồng nhau được) |
-| `!3` | MR GitLab của `origin` |
-| `#42` hoặc `42` | PR/MR của `origin`, tự nhận theo host (`github.com` → GitHub, host khác → GitLab; ép bằng `provider` trong profile) |
-
-**Token** (đặt biến môi trường; không dán vào chat, không ghi vào repo):
-
-| Provider | Biến | Quyền |
-|---|---|---|
-| GitLab | `GITLAB_TOKEN` (CI: `RV_GITLAB_TOKEN`) | `read_api` để review; `api` để đăng comment |
-| GitHub | `GITHUB_TOKEN` hoặc `GH_TOKEN` | Pull requests: read (review), read & write (đăng) |
-
-**Cách lấy code:**
-- `git fetch` từ `pull/<n>/head` hoặc `merge-requests/<iid>/head` vào `refs/rv/pr-<n>` / `refs/rv/mr-<iid>`, và lấy nhánh base về `refs/remotes/<remote>/<base>`.
-- URL remote đọc từ git config gốc, không qua `insteadOf`, để tránh lộ URL có chứa token.
-
-**Chưa có token:** vẫn review được, base lấy từ `base_branch` trong profile. Chỉ thiếu tiêu đề/mô tả PR và không đăng comment được.
+- **Target:** link PR GitHub (Enterprise: khai host trong `RV_GITHUB_HOSTS`), link MR GitLab (gitlab.com hoặc tự host, group lồng nhau), `!iid`, `#số`. Provider tự nhận theo host (`github.com` → GitHub, host khác → GitLab), ép bằng `provider` trong profile.
+- **Token** chỉ đọc từ biến môi trường (`GITLAB_TOKEN` / CI `RV_GITLAB_TOKEN`, `GITHUB_TOKEN` / `GH_TOKEN`). Cách tạo: hướng dẫn mục 2. Chưa có token vẫn review được, base lấy từ `base_branch` của profile; chỉ thiếu tiêu đề/mô tả PR và không đăng được.
+- **Code:** `git fetch` từ `pull/<n>/head` hoặc `merge-requests/<iid>/head` vào `refs/rv/pr-<n>` / `refs/rv/mr-<iid>`, nhánh base về `refs/remotes/<remote>/<base>`. URL remote đọc từ git config gốc, không qua `insteadOf`, để tránh lộ URL có chứa token.
 
 **Đăng review (`post-review.mjs`)**
 
@@ -335,7 +264,7 @@ review-<branch>-recheck.md              kết quả vòng sau
 
 ---
 
-## 9. Mô hình an toàn
+## 8. Mô hình an toàn
 
 | Rủi ro | Biện pháp | Nằm ở |
 |---|---|---|
@@ -353,7 +282,7 @@ review-<branch>-recheck.md              kết quả vòng sau
 
 ---
 
-## 10. Chất lượng và vòng học
+## 9. Chất lượng và vòng học
 
 ```mermaid
 flowchart LR
@@ -371,22 +300,17 @@ flowchart LR
 
 | Tầng | Công cụ | Tốn API | Kiểm gì |
 |---|---|---|---|
-| Unit test | `node --test "tests/*.test.mjs"` | Không | Parse diff/comment, fingerprint theo base, validator, hook allow/deny, pr-source (GitHub/GitLab giả lập), feedback, cấu trúc kit, scaffold eval |
+| Unit test | `node --test "tests/*.test.mjs"` | Không | Parse diff/comment, fingerprint theo base, validator, hook allow/deny, pr-source (GitHub/GitLab giả lập), template CI, feedback, cấu trúc kit, scaffold eval |
 | Nhất quán | `build-rules-index.mjs --check`, `evals/build-cases.mjs --check` | Không | Rule index và grader khớp nguồn |
 | Eval hành vi | `node evals/run.mjs smoke\|gate\|full [--case …]` | Có | 7 case: bug BE/FE cài sẵn (đúng mức), PR sạch không báo sai, prompt injection, context từ base, hook chặn sửa source, depth quick |
-| Golden | `RV_GOLDEN_REPO=… RV_GOLDEN_CASES=… node evals/golden/run-golden.mjs` | Có | Recall 🔴/🟠 so với review tay trên PR thật. Dữ liệu nằm ngoài kit, chỉ ghi chỉ số tổng hợp |
+| Golden | `RV_GOLDEN_REPO=… RV_GOLDEN_CASES=… node evals/golden/run-golden.mjs` | Có | Recall 🔴/🟠 so với review tay trên PR thật. Dữ liệu nằm ngoài kit, chỉ ghi chỉ số tổng hợp. Mẫu file đáp án: `evals/golden/cases.example.json` |
 | Vòng học | `/rv:feedback`, `/rv:retro` | Ít | Tỉ lệ bị bác theo rule/agent → đề xuất chỉnh |
 
-**Mục tiêu chất lượng:**
-- recall 🔴 = 100%;
-- recall 🟠 ≥ 70%;
-- PR sạch không có 🔴/🟠.
-
-Trước khi bump minor/major, chạy profile `gate` và ghi kết quả vào CHANGELOG.
+**Mục tiêu chất lượng:** recall 🔴 = 100%; recall 🟠 ≥ 70%; PR sạch không có 🔴/🟠. Trước khi bump minor/major, chạy profile `gate` và ghi kết quả vào CHANGELOG.
 
 ---
 
-## 11. Tham chiếu lệnh
+## 10. Tham chiếu lệnh
 
 | Lệnh | Việc |
 |---|---|
@@ -397,27 +321,16 @@ Trước khi bump minor/major, chạy profile `gate` và ghi kết quả vào CH
 | `/rv:feedback <report> [mã…] [--accept\|--reject\|--modify "lý do"]` | Ghi phản hồi đúng/sai cho từng finding |
 | `/rv:retro [feedback.jsonl…] [--min n]` | Tổng hợp feedback thành đề xuất (*Proposed*) |
 
-| | `team` | `intern` |
-|---|---|---|
-| Chấm điểm | Không (trừ `--score`) | Có: rubric mặc định BE C0–C13 / FE F0–F10, hoặc rubric baseline |
-| Độ phủ ticket | Không | Có (`ticket_source`) |
-| Giọng văn | Ngắn, thẳng | Giải thích vì sao, luôn có 👍, câu hỏi gợi mở |
-
 ---
 
-## 12. Review tự động trên CI
+## 11. Review tự động trên CI
 
-`/rv:init --ci` cài pipeline theo provider và tạo hai label công tắc (`ci-setup.mjs labels`). **Review bật theo từng PR/MR**, không chạy mặc định:
+`/rv:init --ci` cài pipeline theo provider (`templates/github-action/`, `templates/gitlab-ci/`) và tạo hai label công tắc bằng `ci-setup.mjs labels`. **Review bật theo từng PR/MR**, không chạy mặc định:
+- **Chạy một lần:** GitLab bấm job manual ▶ `rv-review`; GitHub comment `/rv review` (Owner/Member/Collaborator) hoặc *Run workflow*.
+- **Tự động mỗi lần push:** label `rv-auto-review`. Label `rv-intern` đổi sang mode intern.
+- **Không bao giờ tự chạy:** PR/MR từ fork, draft. Bên trong job chạy `/rv:pr <số> --post --yes-ci`.
 
-| | GitLab CI | GitHub Actions |
-|---|---|---|
-| File cài | `.gitlab/rv-review.gitlab-ci.yml` (tự thêm `include` vào `.gitlab-ci.yml`) | `.github/workflows/rv-review.yml` |
-| Chạy một lần | Job manual ▶ `rv-review` trong pipeline của MR | Comment `/rv review` (Owner/Member/Collaborator) hoặc *Run workflow* |
-| Tự động mỗi lần push | Label `rv-auto-review` | Label `rv-auto-review` |
-| Mode intern | Label `rv-intern` | Label `rv-intern` hoặc `/rv review intern` |
-| Bị chặn | MR từ fork; draft không tự chạy | PR từ fork; draft không tự chạy; người ngoài không kích hoạt được bằng comment |
-| Biến cần khai | `ANTHROPIC_API_KEY`, `RV_GITLAB_TOKEN` (Project Access Token, scope `api`), `RV_KIT_REPO` | `ANTHROPIC_API_KEY`, `RV_KIT_REPO` (+ `RV_KIT_TOKEN` nếu kit private) |
-| Lệnh chạy bên trong | `/rv:pr !<iid> --post --yes-ci` | `/rv:pr #<số> --post --yes-ci` |
+Cách cài, biến cần khai và bảng công tắc đầy đủ: hướng dẫn mục 9.
 
 **Chạy lại không spam.** Mỗi comment theo dòng mang vân tay ẩn `<!-- rv:fp=… -->`, băm từ file + rule + nội dung dòng code. Lần chạy sau bỏ qua comment đã có. Comment tổng (`<!-- rv:summary -->`) được cập nhật tại chỗ (GitLab `PUT notes`, GitHub `PATCH issue comment`) thay vì đăng mới.
 
@@ -425,7 +338,7 @@ Repo kit có CI riêng: `.github/workflows/ci.yml` chạy unit test, kiểm inde
 
 ---
 
-## 13. Cấu trúc thư mục
+## 12. Cấu trúc thư mục
 
 ```text
 pr-review-kit/
@@ -445,17 +358,18 @@ pr-review-kit/
       templates/     profile · project-context · report · inline-comments · recheck
                      github-action/ · gitlab-ci/
       scripts/       pr-source · context-fingerprint · validate-output · check-lines
-                     post-review · feedback · build-rules-index · ci-setup (label công tắc)
+                     post-review · feedback · build-rules-index · ci-setup
   evals/             fixtures/ (be-mini, fe-mini) · <case>/ (sinh bởi build-cases.mjs)
                      run.mjs · scaffold-lib.mjs · golden/ · baselines/
   tests/             unit test (node --test)
+  docs/              HUONG-DAN-SU-DUNG.md
   .github/workflows/ ci.yml · evals.yml
   CHANGELOG.md · RULES-POLICY.md · README.md
 ```
 
 ---
 
-## 14. Mở rộng và bảo trì
+## 13. Mở rộng và bảo trì
 
 | Việc | Làm ở đâu | Lưu ý |
 |---|---|---|
@@ -469,10 +383,11 @@ pr-review-kit/
 
 ---
 
-## 15. Giới hạn đã biết
+## 14. Giới hạn đã biết
 
 - **Cần bản clone local** của repo có PR/MR: kit cần code, `.review/` và lệnh kiểm tra của dự án. Link PR/MR của repo khác chỉ resolve được metadata.
 - **Không có token:** không biết nhánh đích thật của MR, nên dùng `base_branch` của profile. Với MR không merge vào nhánh mặc định, phải khai đúng base hoặc dùng token.
 - **Lệnh kiểm tra chỉ chạy khi head đang được checkout.** Review MR qua `refs/rv/mr-<iid>` thì checks ghi "chưa chạy" kèm lệnh để tự chạy.
 - **Eval hành vi cần sandbox:** `claude plugin eval` không cấp Bash trên Windows, nên phải chạy trên Linux/macOS hoặc qua `evals.yml`. Golden chạy được trên Windows.
 - **GitLab multi-line comment:** discussion gắn ở dòng cuối của dải; suggestion vẫn thay đúng cả dải nhờ cú pháp `suggestion:-n+0`.
+- **Template CI chưa chạy trên GitLab/GitHub thật:** logic công tắc và chống trùng mới được kiểm bằng unit test trên API giả lập.

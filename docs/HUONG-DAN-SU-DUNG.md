@@ -14,9 +14,8 @@ Mục lục:
 7. [Review lại sau khi dev sửa](#7-review-lại-sau-khi-dev-sửa)
 8. [Cho kit học: feedback và retro](#8-cho-kit-học-feedback-và-retro)
 9. [Review tự động trên CI](#9-review-tự-động-trên-ci)
-10. [Kịch bản mẫu: review bài intern theo tuần](#10-kịch-bản-mẫu-review-bài-intern-theo-tuần)
-11. [Xử lý sự cố](#11-xử-lý-sự-cố)
-12. [Cập nhật và gỡ kit](#12-cập-nhật-và-gỡ-kit)
+10. [Xử lý sự cố](#10-xử-lý-sự-cố)
+11. [Cập nhật và gỡ kit](#11-cập-nhật-và-gỡ-kit)
 
 ---
 
@@ -37,20 +36,19 @@ Không cần cài `gh` hay `glab`.
 ## 1. Cài kit vào Claude Code
 
 **Bước 1.** Lấy kit về máy:
-- Kit đã có sẵn ở `d:\Projects\template\pr-review-kit` thì bỏ qua bước này.
-- Kit nằm trên GitLab/GitHub thì clone về một thư mục cố định, ví dụ `D:\tools\pr-review-kit`.
+Clone repo kit về một thư mục cố định, ví dụ `D:\tools\pr-review-kit`. Các lệnh dưới dùng đường dẫn này.
 
 **Bước 2.** Mở Claude Code ở bất kỳ thư mục nào và gõ:
 
 ```text
-/plugin marketplace add d:\Projects\template\pr-review-kit
+/plugin marketplace add D:\tools\pr-review-kit
 /plugin install rv@pr-review-kit
 ```
 
 Hoặc chạy trong terminal:
 
 ```bash
-claude plugin marketplace add "d:/Projects/template/pr-review-kit"
+claude plugin marketplace add "D:/tools/pr-review-kit"
 claude plugin install rv@pr-review-kit
 ```
 
@@ -59,7 +57,7 @@ Plugin cài ở phạm vi user: mọi repo trên máy đều dùng được.
 **Bước 3.** Kiểm tra:
 
 ```bash
-claude plugin list            # phải thấy rv@pr-review-kit, Version 0.2.0
+claude plugin list            # phải thấy rv@pr-review-kit kèm version
 claude plugin details rv@pr-review-kit
 ```
 
@@ -113,7 +111,7 @@ export GITHUB_TOKEN="<dán token>"
 Trong thư mục repo dự án:
 
 ```bash
-node "d:/Projects/template/pr-review-kit/plugins/rv/skills/senior-review-standard/scripts/pr-source.mjs" resolve "!1"
+node "D:/tools/pr-review-kit/plugins/rv/skills/senior-review-standard/scripts/pr-source.mjs" resolve "!1"
 ```
 
 | Kết quả | Ý nghĩa |
@@ -130,9 +128,9 @@ node "d:/Projects/template/pr-review-kit/plugins/rv/skills/senior-review-standar
 
 Làm **một lần cho mỗi repo**, rồi làm lại khi kiến trúc thay đổi lớn.
 
-**Bước 1.** Mở Claude Code tại thư mục repo dự án, ví dụ `d:\Projects\template\base-nestjs`.
+**Bước 1.** Mở Claude Code tại thư mục repo dự án, ví dụ `D:\projects\backend`.
 
-**Bước 2.** Chọn **nhánh chuẩn** (base). Đó là nhánh chứa code **đã được duyệt** mà PR sẽ merge vào. Kit đọc kiến trúc từ nhánh này, **không** đọc từ nhánh đang checkout. Ví dụ: `main`, `develop`, hoặc `intern/khai` khi review bài tuần của intern.
+**Bước 2.** Chọn **nhánh chuẩn** (base). Đó là nhánh chứa code **đã được duyệt** mà PR sẽ merge vào. Kit đọc kiến trúc từ nhánh này, **không** đọc từ nhánh đang checkout. Ví dụ: `main`, `develop`, hoặc nhánh đã duyệt của intern khi review bài theo tuần.
 
 **Bước 3.** Chạy:
 
@@ -143,7 +141,7 @@ Làm **một lần cho mỗi repo**, rồi làm lại khi kiến trúc thay đ�
 Có tài liệu review riêng nằm ngoài repo (ví dụ baseline) thì thêm đường dẫn vào cuối lệnh:
 
 ```text
-/rv:init --base main D:\Demo\backend\CODE_REVIEW_BASELINE.md
+/rv:init --base main D:\docs\CODE_REVIEW_BASELINE.md
 ```
 
 Lệnh chạy vài phút. Agent `rv-architect` tạo worktree tạm của nhánh base, đọc tài liệu kiến trúc, contract, SRS rồi scan code, và sinh ra:
@@ -159,13 +157,13 @@ Lệnh chạy vài phút. Agent `rv-architect` tạo worktree tạm của nhánh
 
 | Trường | Nên đặt | Ví dụ |
 |---|---|---|
-| `base_branch` | Nhánh PR thường merge vào. Kit dùng khi chưa có token | `main`, `intern/khai` |
+| `base_branch` | Nhánh PR thường merge vào. Kit dùng khi chưa có token | `main`, `develop` |
 | `provider` | Để `auto`; chỉ đặt khi host GitHub Enterprise bị nhận nhầm | `auto` |
 | `mode_default` | `team` cho dự án thật, `intern` cho bài thực tập | `intern` |
 | `scoring` | `baseline` nếu có rubric riêng, ngược lại `default` | `baseline` |
-| `baseline_doc` | Đường dẫn tài liệu baseline | `D:/Demo/backend/CODE_REVIEW_BASELINE.md` |
+| `baseline_doc` | Đường dẫn tài liệu baseline | `D:/docs/CODE_REVIEW_BASELINE.md` |
 | `spec_sources` | Contract, SRS mà PR phải khớp | `docs/api-contract.md`, `docs/srs` |
-| `ticket_source` | (mode intern) danh sách ticket/giáo trình | `d:/…/TaskFlow-Danh-sach-task.md` |
+| `ticket_source` | (mode intern) danh sách ticket/giáo trình | `docs/tickets.md` |
 | `trusted_authors` | Login được phép chạy build/test khi PR từ fork | `[]` |
 | `commands` | Lệnh **không sửa file** (không `--fix`/`--write`) | `lint: pnpm exec eslint "src/**/*.ts"` |
 | `exclude_paths` | File không review | `pnpm-lock.yaml`, `dist/**` |
@@ -188,12 +186,12 @@ Muốn thêm quy ước riêng thì ghi vào mục **10. Ghi chú tay** (giữ n
 Đứng trong thư mục repo dự án (nhánh nào cũng được, kit không đổi nhánh của bạn):
 
 ```text
-/rv:pr https://git.ekotek.vn/truong.nguyen/backend_tranning/-/merge_requests/3
+/rv:pr https://git.ekotek.vn/nhom/du-an/-/merge_requests/3
 /rv:pr !3                         # MR !3 của origin (GitLab)
 /rv:pr #42                        # PR/MR số 42 của origin
 /rv:pr https://github.com/acme/api/pull/42
-/rv:pr intern/khai_w2             # nhánh local, so với base_branch trong profile
-/rv:pr intern/khai..intern/khai_w2
+/rv:pr feature/login              # nhánh local, so với base_branch trong profile
+/rv:pr develop..feature/login
 ```
 
 ### 4.2. Tuỳ chọn
@@ -260,7 +258,7 @@ Cần token có quyền ghi (GitLab scope `api`). Có hai cách:
 
 ```text
 /rv:pr !3 --post                                             # review xong đăng luôn
-/rv:post review-intern-khai_w2-inline-comments.md !3         # đăng file đã có
+/rv:post review-feature-login-inline-comments.md !3         # đăng file đã có
 ```
 
 Quy trình đăng:
@@ -268,7 +266,8 @@ Quy trình đăng:
 2. **Hỏi xác nhận.** Comment sẽ hiện dưới tài khoản sở hữu token.
 3. **Đăng:**
    - **GitLab:** mỗi comment là một thread gắn đúng dòng; khối suggestion bấm *Apply suggestion* được; cộng một note tổng có kết luận.
-   - **GitHub:** một review dạng *Comment*.
+   - **GitHub:** một review dạng *Comment* chứa comment theo dòng, cộng một comment tổng có kết luận.
+   - Đăng lại lần nữa: comment đã có thì bỏ qua, comment tổng được cập nhật tại chỗ.
 
 Kit **không bao giờ** approve, request changes hay merge.
 
@@ -279,7 +278,7 @@ Có cảnh báo "sha lệch HEAD" nghĩa là dev đã push thêm sau lần revie
 ## 7. Review lại sau khi dev sửa
 
 ```text
-/rv:recheck review-intern-khai_w2.md !3
+/rv:recheck review-feature-login.md !3
 ```
 
 Kit lấy sha đã review trong report cũ rồi review phần thay đổi từ đó tới bản mới nhất:
@@ -296,9 +295,9 @@ Lỗi cũ đã sửa đúng được tự ghi vào dữ liệu feedback (mục 8
 Sau mỗi lần review, dành 2 phút đánh dấu phát hiện nào đúng, sai, hay sai mức:
 
 ```text
-/rv:feedback review-intern-khai_w2.md                       # duyệt lần lượt từng phát hiện
-/rv:feedback review-intern-khai_w2.md 🟠-3 --reject "Đã có constraint ở DB chặn"
-/rv:feedback review-intern-khai_w2.md 🟡-2 --modify "Phải là 🟠 vì gây 500"
+/rv:feedback review-feature-login.md                       # duyệt lần lượt từng phát hiện
+/rv:feedback review-feature-login.md 🟠-3 --reject "Đã có constraint ở DB chặn"
+/rv:feedback review-feature-login.md 🟡-2 --modify "Phải là 🟠 vì gây 500"
 ```
 
 Dữ liệu ghi vào `.review/feedback.jsonl`. Nên commit file này để cả team cùng đóng góp.
@@ -378,37 +377,7 @@ Lưu ý:
 
 ---
 
-## 10. Kịch bản mẫu: review bài intern theo tuần
-
-Ví dụ review tuần 2 của Khai (`intern/khai_w2` merge vào `intern/khai`) trên repo `base-nestjs`:
-
-```text
-# 1. Một lần cho repo: context lấy từ nhánh đã duyệt của intern + baseline
-/rv:init --base intern/khai D:\Demo\backend\CODE_REVIEW_BASELINE.md
-```
-
-Trong `.review/profile.md`, đặt:
-- `mode_default: intern`
-- `scoring: baseline`
-- `ticket_source: d:/Projects/template/template-react/docs/intern-training/TaskFlow-Danh-sach-task.md`
-
-```text
-# 2. Review MR của tuần
-/rv:pr !3 --mode intern
-
-# 3. Mentor đọc review-intern-khai_w2.md, ghi feedback, rồi đăng lên MR
-/rv:feedback review-intern-khai_w2.md
-/rv:post review-intern-khai_w2-inline-comments.md !3
-
-# 4. Intern sửa xong, push lên MR → review lại
-/rv:recheck review-intern-khai_w2.md !3
-```
-
-Sang tuần sau, nhánh chuẩn đổi thành `intern/khai_w2` (sau khi đã merge): chạy `/rv:init --refresh --base intern/khai_w2`.
-
----
-
-## 11. Xử lý sự cố
+## 10. Xử lý sự cố
 
 | Hiện tượng | Nguyên nhân | Cách xử lý |
 |---|---|---|
@@ -424,11 +393,10 @@ Sang tuần sau, nhánh chuẩn đổi thành `intern/khai_w2` (sau khi đã mer
 | Muốn sửa code mà bị chặn "[rv] Đang review…" | Hook chặn ghi trong lượt có `/rv:*` | Gửi yêu cầu sửa ở tin nhắn riêng. Tắt tạm bằng `RV_HOOKS=warn` (không khuyến nghị) |
 | Cảnh báo "sha lệch HEAD" khi đăng | MR có commit mới sau lần review | `/rv:recheck` trước rồi mới đăng |
 | GitLab `discussionsFailed` khi đăng | GitLab không nhận vị trí dòng đó | Không mất: các comment đó đã được dồn vào note tổng |
-| `node evals/run.mjs` báo cần sandbox | `claude plugin eval` không cấp Bash trên Windows | Chạy eval trên Linux/macOS hoặc workflow `evals.yml`. Chỉ người bảo trì kit mới cần chạy eval |
 
 ---
 
-## 12. Cập nhật và gỡ kit
+## 11. Cập nhật và gỡ kit
 
 ```bash
 # Cập nhật khi kit có bản mới (kit lấy từ git)

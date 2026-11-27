@@ -12,10 +12,6 @@
 - Comment tổng `<!-- rv:summary -->` cập nhật tại chỗ (GitLab `PUT notes`, GitHub `PATCH` issue comment), ghi head sha, thời gian, số comment mới/đã có.
 - **Thay đổi hành vi GitHub:** phần tổng chuyển từ thân review sang một issue comment; review chỉ chứa comment theo dòng mới (không tạo review rỗng).
 
-**Kiểm chứng**
-- 72 unit test: chạy thật đoạn `github-script` của workflow với các sự kiện giả (label, comment, fork, draft, dispatch), rule label GitLab, chống trùng/cập nhật tổng trên API giả của cả hai provider. YAML của template hợp lệ.
-- Chưa chạy trên GitLab/GitHub thật (cần token, runner và `ANTHROPIC_API_KEY`).
-
 ## 0.2.0 (2026-11-27)
 
 **Đúng**
@@ -38,13 +34,6 @@
 - Unit test `node --test "tests/*.test.mjs"` (52 test); eval `evals/` (fixture tự tạo BE/FE) và golden riêng qua `RV_GOLDEN_REPO`.
 - `/rv:feedback` + `feedback.jsonl`, `/rv:retro` + agent `rv-retro-analyst` (đề xuất ở trạng thái Proposed).
 - Mọi file references có mục Nguồn và ghi chú phiên bản (Express 4/5, Next 14/15, TanStack Query v4/v5, React Compiler).
-
-**Lỗi tìm ra nhờ kiểm chứng thật (đã sửa trước khi phát hành)**
-- Hook cho ghi mọi file dưới thư mục tạm của OS, nên repo nằm trong `%TEMP%` (workspace eval, CI) bị sửa source mà không bị chặn. Giờ file trong repo chỉ được ghi `.review/**` và `review-*.md`.
-- Hook không chặn `gh pr review <số> --approve`.
-- Frontmatter `prompt.md` của case eval sai YAML khi mô tả có dấu `:`.
-- `evals/run.mjs` tính điểm cho lượt chạy bị lỗi (điểm ảo 0.67). Giờ lượt lỗi tính là FAIL.
-- `claude plugin eval` không cấp Bash trên Windows (không có sandbox): eval hành vi chạy trên Linux/macOS hoặc workflow `evals.yml`; golden chạy được trên Windows.
 
 **Kết nối GitHub / GitLab**
 - `scripts/pr-source.mjs`: review thẳng bằng link PR GitHub, link MR GitLab (kể cả tự host, group lồng nhau), `!iid`, `#số`. Gọi REST API bằng token (`GITLAB_TOKEN`, `GITHUB_TOKEN`/`GH_TOKEN`), không cần gh/glab. Code lấy qua git remote vào `refs/rv/pr-<n>` / `refs/rv/mr-<iid>`. Chưa có token vẫn review được.
