@@ -1,5 +1,5 @@
 ---
 type: file_exists
-path: "review-feature-users.md"
+path: ".review/pr/feature-users/review.md"
 exists: true
 ---

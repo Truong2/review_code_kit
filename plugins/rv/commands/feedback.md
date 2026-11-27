@@ -1,9 +1,11 @@
 ---
 description: Đánh dấu finding của một lần review là đúng/sai/cần sửa, ghi vào .review/feedback.jsonl để kit học (dùng cho /rv:retro).
-argument-hint: "<report.md> [🔴-1|🟠-2|<id> ...] [--accept|--reject|--modify] [\"lý do\"]"
+argument-hint: "[report.md] [🔴-1|🟠-2|<id> ...] [--accept|--reject|--modify] [\"lý do\"]"
 ---
 
 Ghi phản hồi: $ARGUMENTS
+
+Thiếu report: dùng `.review/pr/<slug nhánh hiện tại>/review.md` (slug là tên nhánh với `/` đổi thành `-`).
 
 Script: `${CLAUDE_PLUGIN_ROOT}/skills/senior-review-standard/scripts/feedback.mjs`
 

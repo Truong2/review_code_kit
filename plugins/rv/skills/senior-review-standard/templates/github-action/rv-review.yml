@@ -130,7 +130,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: rv-review-${{ needs.gate.outputs.pr }}
-          path: |
-            review-*.md
-            .review/runs/
+          path: .review/pr/
+          include-hidden-files: true
           if-no-files-found: ignore

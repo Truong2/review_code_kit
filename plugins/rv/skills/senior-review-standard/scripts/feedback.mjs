@@ -34,9 +34,12 @@ export function repoRootOf(file) {
 }
 
 export function runDirOf(reportPath) {
+  // Từ 0.4.0: report ở .review/pr/<slug>/review.md, dữ liệu chạy ở .run/ cùng thư mục.
+  const sibling = join(dirname(resolve(reportPath)), '.run');
+  if (existsSync(join(sibling, 'final-findings.json'))) return sibling;
   const md = readFileSync(reportPath, 'utf8');
-  const m = /(\.review\/runs\/[^\s`|)]+)/.exec(md);
-  if (!m) throw new Error('Report không có dòng "Run" trỏ tới .review/runs/<id> (report sinh từ kit < 0.2.0?)');
+  const m = /(\.review\/(?:pr|runs)\/[^\s`|)]+)/.exec(md);
+  if (!m) throw new Error('Report không có dòng "Run" trỏ tới thư mục dữ liệu chạy (report sinh từ kit < 0.2.0?)');
   return join(repoRootOf(reportPath), m[1].replace(/\/$/, ''));
 }
 

@@ -33,8 +33,8 @@ test('findFinding theo code hoặc id', () => {
 
 test('CLI add ghi .review/feedback.jsonl của repo chứa report', () => {
   const repo = tempDir('rv-fb-');
-  write(repo, '.review/runs/feat-abc/final-findings.json', JSON.stringify([F]));
-  const report = write(repo, 'review-feat.md', '| Run | `.review/runs/feat-abc` |\n');
+  write(repo, '.review/pr/feat/.run/final-findings.json', JSON.stringify([F]));
+  const report = write(repo, '.review/pr/feat/review.md', '| Run | `.review/pr/feat/.run` |\n');
   execFileSync('node', [join(SCRIPTS, 'feedback.mjs'), 'add', report, '--code', '🔴-1', '--decision', 'rejected', '--reason', 'đã có constraint ở DB'], { stdio: 'pipe' });
   const line = JSON.parse(readFileSync(join(repo, '.review', 'feedback.jsonl'), 'utf8').trim());
   assert.equal(line.decision, 'rejected');

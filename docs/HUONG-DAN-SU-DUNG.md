@@ -149,8 +149,8 @@ Lệnh chạy vài phút. Agent `rv-architect` tạo worktree tạm của nhánh
 ```text
 .review/profile.md            cấu hình review của repo
 .review/project-context.md    "chuẩn" kiến trúc + quy ước PRJ-x của dự án
-.review/context-sources.json  dấu vân tay để biết khi nào context cũ
-.review/.gitignore            bỏ qua .review/runs/
+.review/.fingerprint.json     dấu vân tay để biết khi nào context cũ (chỉ máy đọc)
+.review/.gitignore            bỏ qua .review/pr/ (kết quả review) và .review/.base/
 ```
 
 **Bước 4. Đọc và sửa `.review/profile.md`.** Đây là bước quan trọng nhất:
@@ -175,7 +175,7 @@ Lệnh chạy vài phút. Agent `rv-architect` tạo worktree tạm của nhánh
 
 Muốn thêm quy ước riêng thì ghi vào mục **10. Ghi chú tay** (giữ nguyên khi refresh).
 
-**Bước 6. Commit** `.review/profile.md`, `.review/project-context.md`, `.review/context-sources.json`, `.review/.gitignore` để cả team dùng chung một chuẩn.
+**Bước 6. Commit** `.review/profile.md`, `.review/project-context.md`, `.review/.fingerprint.json`, `.review/.gitignore` để cả team dùng chung một chuẩn.
 
 ---
 
@@ -231,13 +231,16 @@ Diff chạm migration hoặc auth luôn ở mức ≥ `standard`.
 
 ## 5. Đọc kết quả
 
-File nằm ở root repo (đổi được bằng `output_dir`):
+Mọi kết quả của một nhánh nằm chung một chỗ, `.review/pr/<branch>/` (`/` trong tên nhánh đổi thành `-`, ví dụ `feature/login` → `.review/pr/feature-login/`). Thư mục này không commit; root repo không có file nào của kit.
 
 | File | Nội dung |
 |---|---|
-| `review-<branch>.md` | Report tổng |
-| `review-<branch>-inline-comments.md` | Comment theo file/dòng, có khối `suggestion` |
-| `.review/runs/<branch>-<sha>/` | Dữ liệu trung gian: diff, kết quả lệnh, đoạn tài liệu, phát hiện của từng agent, lý do loại phát hiện (`verifier-log.md`) |
+| `review.md` | **Report: mở file này để đọc** |
+| `inline-comments.md` | Comment theo file/dòng, có khối `suggestion`. Đây là thứ được đăng lên PR/MR |
+| `recheck.md` | Kết quả review lại (mục 7) |
+| `.run/` | Dữ liệu trung gian của lần chạy gần nhất, chỉ cần khi debug (ví dụ `verifier-log.md`: phát hiện bị loại và lý do). Mỗi lần chạy xoá và tạo lại |
+
+Chạy lại `/rv:pr` cho cùng nhánh thì `review.md` được ghi đè; kit vẫn nhớ vòng trước để ghi trạng thái các lỗi cũ.
 
 **Đọc report theo thứ tự:**
 
@@ -258,7 +261,7 @@ Cần token có quyền ghi (GitLab scope `api`). Có hai cách:
 
 ```text
 /rv:pr !3 --post                                             # review xong đăng luôn
-/rv:post review-feature-login-inline-comments.md !3         # đăng file đã có
+/rv:post !3                                                  # đăng kết quả đã có của nhánh MR !3
 ```
 
 Quy trình đăng:
@@ -278,13 +281,13 @@ Có cảnh báo "sha lệch HEAD" nghĩa là dev đã push thêm sau lần revie
 ## 7. Review lại sau khi dev sửa
 
 ```text
-/rv:recheck review-feature-login.md !3
+/rv:recheck !3                    # report vòng trước lấy từ .review/pr/<nhánh của MR>/review.md
 ```
 
 Kit lấy sha đã review trong report cũ rồi review phần thay đổi từ đó tới bản mới nhất:
 - ghi trạng thái **từng** lỗi cũ: ✅ đã sửa đúng, ⚠️ sửa chưa đủ, ❌ chưa sửa, kèm bằng chứng sha và `file:dòng`;
 - tìm **lỗi mới** sinh ra khi sửa;
-- xuất `review-<branch>-recheck.md`.
+- xuất `.review/pr/<branch>/recheck.md`.
 
 Lỗi cũ đã sửa đúng được tự ghi vào dữ liệu feedback (mục 8).
 
@@ -295,9 +298,9 @@ Lỗi cũ đã sửa đúng được tự ghi vào dữ liệu feedback (mục 8
 Sau mỗi lần review, dành 2 phút đánh dấu phát hiện nào đúng, sai, hay sai mức:
 
 ```text
-/rv:feedback review-feature-login.md                       # duyệt lần lượt từng phát hiện
-/rv:feedback review-feature-login.md 🟠-3 --reject "Đã có constraint ở DB chặn"
-/rv:feedback review-feature-login.md 🟡-2 --modify "Phải là 🟠 vì gây 500"
+/rv:feedback                                            # report của nhánh hiện tại, duyệt lần lượt từng phát hiện
+/rv:feedback .review/pr/feature-login/review.md 🟠-3 --reject "Đã có constraint ở DB chặn"
+/rv:feedback .review/pr/feature-login/review.md 🟡-2 --modify "Phải là 🟠 vì gây 500"
 ```
 
 Dữ liệu ghi vào `.review/feedback.jsonl`. Nên commit file này để cả team cùng đóng góp.
@@ -389,7 +392,7 @@ Lưu ý:
 | Report so sai base (diff gồm cả code cũ) | Không có token, `base_branch` khác nhánh đích thật của MR | Dùng token, hoặc review bằng `base..head` tường minh |
 | Báo context cũ và tự refresh mỗi lần | Nhánh base liên tục đổi tài liệu kiến trúc, hoặc đi trước quá 30 commit | Bình thường nếu base thay đổi nhiều. Commit `.review/` sau refresh |
 | `checks.md` ghi "chưa chạy" | Nhánh PR không được checkout, PR từ fork, hoặc lệnh cần DB/Docker | Checkout nhánh PR rồi chạy lại, hoặc tự chạy lệnh được gợi ý |
-| Validator `FAILED` sau 2 lần sửa | Output lệch định dạng | Xem lỗi trong câu trả lời; dữ liệu nằm ở `.review/runs/…` |
+| Validator `FAILED` sau 2 lần sửa | Output lệch định dạng | Xem lỗi trong câu trả lời; dữ liệu nằm ở `.review/pr/<branch>/.run/` |
 | Muốn sửa code mà bị chặn "[rv] Đang review…" | Hook chặn ghi trong lượt có `/rv:*` | Gửi yêu cầu sửa ở tin nhắn riêng. Tắt tạm bằng `RV_HOOKS=warn` (không khuyến nghị) |
 | Cảnh báo "sha lệch HEAD" khi đăng | MR có commit mới sau lần review | `/rv:recheck` trước rồi mới đăng |
 | GitLab `discussionsFailed` khi đăng | GitLab không nhận vị trí dòng đó | Không mất: các comment đó đã được dồn vào note tổng |
@@ -412,7 +415,7 @@ claude plugin uninstall rv@pr-review-kit
 claude plugin marketplace remove pr-review-kit
 ```
 
-Gỡ kit **không** xoá `.review/` và các file `review-*.md` trong repo dự án. Ref tạm `refs/rv/*` mà kit tạo xoá được bằng:
+Gỡ kit **không** xoá `.review/` trong repo dự án. Ref tạm `refs/rv/*` mà kit tạo xoá được bằng:
 
 ```bash
 git for-each-ref --format="%(refname)" refs/rv/ | xargs -n1 git update-ref -d

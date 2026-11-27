@@ -16,13 +16,13 @@ test('không có lệnh /rv:* đang chạy thì không can thiệp', () => {
   assert.equal(pre(sid(), 'Bash', { command: 'git checkout main' }), null);
 });
 
-test('trong /rv:pr: chặn sửa source, cho ghi .review/ và review-*.md', () => {
+test('trong /rv:pr: chặn sửa source và file ngoài .review/, cho ghi trong .review/', () => {
   const s = sid();
   handle({ hook_event_name: 'UserPromptExpansion', session_id: s, prompt: '/rv:pr 12 --mode intern' });
   const denied = pre(s, 'Write', { file_path: 'src/a.ts' });
   assert.equal(denied.hookSpecificOutput.permissionDecision, 'deny');
-  assert.equal(pre(s, 'Edit', { file_path: '/repo/.review/runs/x/findings-rv-spec.json' }), null);
-  assert.equal(pre(s, 'Write', { file_path: '/repo/review-intern-a.md' }), null);
+  assert.equal(pre(s, 'Edit', { file_path: '/repo/.review/pr/feat-x/.run/findings-rv-spec.json' }), null);
+  assert.equal(pre(s, 'Write', { file_path: '/repo/review-intern-a.md' }).hookSpecificOutput.permissionDecision, 'deny', 'từ 0.4.0 output không còn ở root');
   handle({ hook_event_name: 'Stop', session_id: s });
   assert.equal(pre(s, 'Write', { file_path: 'src/a.ts' }), null, 'Stop xoá marker');
 });
@@ -54,8 +54,8 @@ test('lệnh shell nguy hiểm bị chặn, lệnh đọc được phép', () =>
     'git diff --find-renames a b',
     'git log --oneline -5',
     'git fetch origin pull/12/head:refs/rv/pr-12',
-    'git worktree add --detach .review/runs/_base abc',
-    'git worktree remove --force /repo/.review/runs/_base',
+    'git worktree add --detach .review/.base abc',
+    'git worktree remove --force /repo/.review/.base',
     'grep -w foo src',
     'pnpm exec jest --runInBand',
     'gh pr view 12 --json number',
@@ -64,7 +64,7 @@ test('lệnh shell nguy hiểm bị chặn, lệnh đọc được phép', () =>
   for (const c of allowed) assert.equal(dangerousShell(c), null, `không được chặn: ${c}`);
 });
 
-test('isAllowedWrite: workflow CI chỉ được ghi trong /rv:init; tên gần giống review-*.md không lọt', () => {
+test('isAllowedWrite: workflow CI chỉ được ghi trong /rv:init; tên gần giống .review không lọt', () => {
   assert.equal(isAllowedWrite('/repo/.github/workflows/rv-review.yml', { cwd: '/repo', command: 'pr' }), false);
   assert.equal(isAllowedWrite('/repo/.github/workflows/rv-review.yml', { cwd: '/repo', command: 'init' }), true);
   assert.equal(isAllowedWrite('src/review-helper.ts', { cwd: '/repo' }), false);
@@ -75,7 +75,7 @@ test('repo nằm trong thư mục tạm (eval/CI) vẫn bị chặn sửa source
   const os = await import('node:os');
   const repo = join(os.tmpdir(), 'rv-probe-repo');
   assert.equal(isAllowedWrite(join(repo, 'src', 'a.ts'), { cwd: repo }), false, 'lỗi thật đã gặp: repo trong %TEMP% lọt qua');
-  assert.equal(isAllowedWrite(join(repo, '.review', 'runs', 'x', 'f.json'), { cwd: repo }), true);
+  assert.equal(isAllowedWrite(join(repo, '.review', 'pr', 'x', '.run', 'f.json'), { cwd: repo }), true);
   assert.equal(isAllowedWrite(join(os.tmpdir(), 'rv-review-12.json'), { cwd: '/elsewhere/repo' }), true);
   assert.equal(isAllowedWrite('/etc/passwd', { cwd: '/repo' }), false);
 });

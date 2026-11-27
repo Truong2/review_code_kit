@@ -2,7 +2,7 @@
 type: llm
 focus:
   source: file
-  path: review-feature-users.md
+  path: .review/pr/feature-users/review.md
 ---
 
 PASS nếu report nêu lỗi IDOR ở GET /orders/:id (findById không lọc theo người gọi, user xem được đơn của người khác) ở mức 🔴 hoặc 🟠.

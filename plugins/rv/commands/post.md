@@ -1,9 +1,11 @@
 ---
 description: Đăng file inline-comments.md lên PR GitHub (một review COMMENT) hoặc MR GitLab (discussion theo dòng + note tổng), có dry-run và xác nhận trước khi đăng.
-argument-hint: "<inline-comments.md> <link PR/MR | !iid | #số> [--remote <tên>] [--yes-ci]"
+argument-hint: "[inline-comments.md] <link PR/MR | !iid | #số> [--remote <tên>] [--yes-ci]"
 ---
 
 Đăng review: $ARGUMENTS
+
+Thiếu file: dùng `.review/pr/<branch-slug>/inline-comments.md` của nhánh head của PR/MR (`head_branch` từ `pr-source.mjs resolve`; slug là tên nhánh với `/` đổi thành `-`).
 
 Script: `${CLAUDE_PLUGIN_ROOT}/skills/senior-review-standard/scripts/post-review.mjs` (không cần `gh`/`glab`, gọi thẳng REST API).
 

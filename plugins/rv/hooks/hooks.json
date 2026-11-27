@@ -1,5 +1,5 @@
 {
-  "description": "Rào chặn runtime của plugin rv: khi lệnh /rv:* hoặc agent rv-* đang chạy, chỉ cho ghi .review/ và review-*.md, chặn lệnh shell đổi nhánh/sửa code/ghi DB/cài package. Mức: RV_HOOKS=off|warn|enforce.",
+  "description": "Rào chặn runtime của plugin rv: khi lệnh /rv:* hoặc agent rv-* đang chạy, chỉ cho ghi trong .review/, chặn lệnh shell đổi nhánh/sửa code/ghi DB/cài package. Mức: RV_HOOKS=off|warn|enforce.",
   "hooks": {
     "UserPromptSubmit": [
       { "hooks": [{ "type": "command", "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/rv-hook.mjs", "UserPromptSubmit"] }] }

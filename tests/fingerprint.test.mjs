@@ -27,7 +27,7 @@ test('write băm theo base, không theo working tree của nhánh PR', () => {
   const repo = setup();
   const r = writeSources(repo, { base: 'main', arch: ['docs/architecture.md', 'src/main.ts'], spec: ['docs/api-contract.md'] });
   assert.equal(r.base_sha, resolveSha(repo, 'main'));
-  const saved = JSON.parse(readFileSync(join(repo, '.review/context-sources.json'), 'utf8'));
+  const saved = JSON.parse(readFileSync(join(repo, '.review/.fingerprint.json'), 'utf8'));
   assert.equal(saved.base_ref, 'main');
   const c = checkSources(repo, { base: 'main' });
   assert.equal(c.status, 'fresh', 'đứng ở nhánh PR đã sửa docs nhưng base không đổi thì vẫn fresh');
@@ -71,7 +71,7 @@ test('context sinh từ chính commit PR thì contextIncludesHead; đổi base c
   assert.ok(d.reasons.some((r) => r.includes('base feature')));
 });
 
-test('context của phiên bản cũ (không có base_sha) bị coi là stale', () => {
+test('context của phiên bản cũ (tên file cũ, không có base_sha) vẫn đọc được và bị coi là stale', () => {
   const repo = setup();
   write(repo, '.review/context-sources.json', JSON.stringify({ arch: {}, spec: {} }));
   assert.equal(checkSources(repo, {}).status, 'stale');

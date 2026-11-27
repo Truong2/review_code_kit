@@ -21,7 +21,7 @@ const FINAL = [
 
 const REPORT = `# Review PR: \`feature\` → \`main\`
 
-| Run | \`.review/runs/feature-abc1234\` |
+| Run | \`.review/pr/feature/.run\` |
 
 **Kết luận: ❌ Cần sửa trước khi merge.**
 
@@ -85,14 +85,14 @@ function setupRun({ final = FINAL, report = REPORT, inline = INLINE, mode = 'tea
   const repo = tempDir('rv-val-');
   write(repo, '.review/project-context.md', '| PRJ-1 | Dùng mapper | a.ts:1 | 🟠 |\n');
   write(repo, '.review/profile.md', '---\nbaseline_doc: ""\n---\n');
-  const runDir = join(repo, '.review', 'runs', 'feature-abc1234');
+  const runDir = join(repo, '.review', 'pr', 'feature', '.run');
   write(runDir, 'pr.json', JSON.stringify({ mode, head_sha: 'abc1234def', depth: 'standard' }));
   write(runDir, 'diff.patch', SAMPLE_DIFF);
   write(runDir, 'findings-rv-correctness.json', JSON.stringify([FINAL[0]]));
   write(runDir, 'findings-rv-spec.json', JSON.stringify({ conformance: [], findings: [FINAL[1]], questions: [] }));
   write(runDir, 'final-findings.json', JSON.stringify(final));
-  const reportPath = write(repo, 'review-feature.md', report);
-  const inlinePath = write(repo, 'review-feature-inline-comments.md', inline);
+  const reportPath = write(repo, '.review/pr/feature/review.md', report);
+  const inlinePath = write(repo, '.review/pr/feature/inline-comments.md', inline);
   return { repo, runDir, reportPath, inlinePath };
 }
 

@@ -11,7 +11,6 @@ spec_sources:                     # tài liệu mô tả: contract, SRS, ticket
   - docs/api-contract.md
 ticket_source: ""                 # thư mục/file ticket hoặc giáo trình (mode intern)
 trusted_authors: []               # login GitHub được phép chạy build/test khi PR từ fork (mặc định: chỉ PR cùng repo)
-output_dir: .                     # nơi ghi review-<branch>.md
 exclude_paths:                    # không review
   - "**/*.lock"
   - "pnpm-lock.yaml"

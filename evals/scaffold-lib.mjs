@@ -51,7 +51,6 @@ spec_sources:
 ${specSources.map((s) => `  - ${s}`).join('\n')}
 ticket_source: ""
 trusted_authors: []
-output_dir: .
 exclude_paths:
   - "**/*.lock"
 commands:
@@ -76,7 +75,7 @@ const FIXTURE_DOCS = {
  * @param {object} o
  * @param {'be-mini'|'fe-mini'} o.fixture
  * @param {string} o.overlay  thư mục PR trong fixture (pr-bugs, pr-clean, pr-small, pr-injection)
- * @param {string} [o.branch] tên nhánh PR (không có '/', để tên file report ổn định)
+ * @param {string} [o.branch] tên nhánh PR (không có '/', để thư mục .review/pr/<branch>/ ổn định)
  * @param {boolean} [o.withContext] ghi sẵn .review/ (profile + project-context + fingerprint theo main)
  */
 export function scaffoldRepo({ fixture, overlay, branch = 'feature-users', withContext = true }) {
@@ -92,7 +91,7 @@ export function scaffoldRepo({ fixture, overlay, branch = 'feature-users', withC
 
   const docs = FIXTURE_DOCS[fixture];
   fs.mkdirSync('.review', { recursive: true });
-  fs.writeFileSync('.review/.gitignore', 'runs/\n');
+  fs.writeFileSync('.review/.gitignore', 'pr/\n.base/\n');
   fs.writeFileSync('.review/profile.md', PROFILE(docs.spec));
   if (withContext) {
     fs.copyFileSync(path.join(root, 'review', 'project-context.md'), '.review/project-context.md');

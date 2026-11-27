@@ -20,7 +20,7 @@ const SHELL_TOOLS = new Set(['Bash', 'PowerShell']);
 export const DANGEROUS_SHELL = [
   [/\bgit\s+(-C\s+\S+\s+)?(checkout|switch|reset|commit|push|rebase|merge|stash|clean|restore|cherry-pick|revert|am|apply|tag)\b/, 'git làm đổi nhánh/lịch sử/working tree'],
   [/\bgit\s+(-C\s+\S+\s+)?branch\s+-[dDmM]\b/, 'git xoá/đổi tên nhánh'],
-  [/\bgit\s+(-C\s+\S+\s+)?worktree\s+(add|remove)\b(?![^\n]*\.review[\\/]runs)/, 'git worktree chỉ được tạo/xoá trong .review/runs/'],
+  [/\bgit\s+(-C\s+\S+\s+)?worktree\s+(add|remove)\b(?![^\n]*\.review[\\/]\.base)/, 'git worktree chỉ được tạo/xoá tại .review/.base'],
   [/(^|\s)--fix\b/, 'lệnh tự sửa code (--fix)'],
   [/(^|\s)--write\b/, 'lệnh ghi đè file (--write)'],
   [/migration:(run|revert)|\bmigrate\s+(deploy|dev|reset)\b|\bdb\s+push\b|\bschema:(sync|drop)\b/, 'lệnh thay đổi database'],
@@ -81,7 +81,6 @@ export function isAllowedWrite(filePath, { cwd = process.cwd(), command = null }
     // Trong repo đang review: chỉ file review. Không miễn trừ theo tmpdir, vì repo có thể nằm trong temp (eval, CI).
     const rel = abs.slice(root.length + 1);
     if (rel === '.review' || rel.startsWith('.review/')) return true;
-    if (/^review-[^/]+\.md$/.test(rel) || /\/review-[^/]+\.md$/.test(rel)) return true;
     if (command === 'init' && /^(\.github\/workflows\/rv-review\.ya?ml|\.gitlab\/rv-review\.gitlab-ci\.yml)$/.test(rel)) return true;
     return false;
   }
@@ -106,7 +105,7 @@ export function evaluatePreToolUse(payload, marker) {
   if (EDIT_TOOLS.has(tool)) {
     const file = input.file_path || input.notebook_path || input.path;
     if (!isAllowedWrite(file, { cwd: payload.cwd, command: marker?.command })) {
-      return { decision: 'deny', reason: `[rv] Đang review (${who}): chỉ được ghi vào .review/ hoặc review-*.md, không sửa ${file}. Phát hiện cần sửa code thì ghi thành finding.` };
+      return { decision: 'deny', reason: `[rv] Đang review (${who}): chỉ được ghi trong .review/, không sửa ${file}. Phát hiện cần sửa code thì ghi thành finding.` };
     }
   }
   if (SHELL_TOOLS.has(tool)) {

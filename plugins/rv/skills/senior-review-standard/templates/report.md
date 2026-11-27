@@ -8,7 +8,7 @@
 | Lần review | <Lần 1 / Lần 2 (vòng trước dừng ở `<sha>`)> |
 | Mode | <team / intern> |
 | Cấu hình review | depth `<quick/standard/deep>` · <số agent> agent (<model>) · kit rv `<version>` |
-| Run | `.review/runs/<branch-slug>-<sha ngắn>` (dữ liệu trung gian, dùng cho `/rv:feedback`) |
+| Run | `.review/pr/<branch-slug>/.run` (dữ liệu trung gian, dùng cho `/rv:feedback`) |
 | Chuẩn đối chiếu | `.review/project-context.md` · <tài liệu mô tả đã dùng> · <baseline nếu có> |
 
 **Kết quả lệnh trên `<sha>`:** `<build>` ✅/❌ · `<lint>` ✅/❌ · `<test>` ✅ x/y (<n> suite). <Lệnh chưa chạy được và lý do>.

@@ -15,7 +15,7 @@
 //   - contextIncludesHead: head đang review đã nằm trong lịch sử của commit sinh context → context có thể chứa chính code của PR
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
 import { join, relative, resolve, isAbsolute, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
@@ -23,6 +23,8 @@ export const ARCH_RE = /(^|\/)(claude|agents|architecture)\.md$|(^|\/)\.claude\/
 export const SPEC_RE = /(^|\/)docs\/.*(contract|srs|openapi|swagger|requirement|prd|spec)[^/]*\.(md|json|ya?ml)$|(^|\/)docs\/srs\/.+\.(md|json|ya?ml)$|(^|\/)(openapi|swagger)\.(json|ya?ml)$/i;
 export const EXCLUDE_RE = /(^|\/)(node_modules|dist|build|\.next|coverage|\.review)\/|(^|\/)docs\/(reviews?|plan|plans|uat|demo-data)\/|(^|\/)review-[^/]*\.md$/i;
 const DEFAULT_MAX_BEHIND = 30;
+export const FINGERPRINT = '.fingerprint.json';
+const LEGACY_FINGERPRINT = 'context-sources.json'; // tên trước 0.4.0, vẫn đọc được
 
 function git(repoRoot, args, { buffer = false } = {}) {
   return execFileSync('git', ['-C', repoRoot, ...args], {
@@ -115,14 +117,15 @@ export function writeSources(repoRoot, { base, arch, spec }) {
   const s = pick(spec);
   const data = { generatedAt: new Date().toISOString(), base_ref: base, base_sha: baseSha, arch: a.result, spec: s.result };
   mkdirSync(join(repoRoot, '.review'), { recursive: true });
-  writeFileSync(join(repoRoot, '.review', 'context-sources.json'), JSON.stringify(data, null, 2) + '\n', 'utf8');
-  return { written: '.review/context-sources.json', base_ref: base, base_sha: baseSha, arch: Object.keys(a.result).length, spec: Object.keys(s.result).length, missing: [...a.missing, ...s.missing] };
+  writeFileSync(join(repoRoot, '.review', FINGERPRINT), JSON.stringify(data, null, 2) + '\n', 'utf8');
+  rmSync(join(repoRoot, '.review', LEGACY_FINGERPRINT), { force: true });
+  return { written: `.review/${FINGERPRINT}`, base_ref: base, base_sha: baseSha, arch: Object.keys(a.result).length, spec: Object.keys(s.result).length, missing: [...a.missing, ...s.missing] };
 }
 
 export function checkSources(repoRoot, { base, head, maxBehind = DEFAULT_MAX_BEHIND } = {}) {
-  const file = join(repoRoot, '.review', 'context-sources.json');
-  if (!existsSync(file) || !existsSync(join(repoRoot, '.review', 'project-context.md'))) {
-    return { status: 'missing', reasons: ['Chưa có .review/project-context.md hoặc .review/context-sources.json'] };
+  const file = [FINGERPRINT, LEGACY_FINGERPRINT].map((n) => join(repoRoot, '.review', n)).find((p) => existsSync(p));
+  if (!file || !existsSync(join(repoRoot, '.review', 'project-context.md'))) {
+    return { status: 'missing', reasons: [`Chưa có .review/project-context.md hoặc .review/${FINGERPRINT}`] };
   }
   const saved = JSON.parse(readFileSync(file, 'utf8'));
   const reasons = [];

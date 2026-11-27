@@ -51,18 +51,16 @@ node "RV_SKILL_DIR/scripts/check-lines.mjs" "RUN_DIR/diff.patch" "RUN_DIR/final-
 - Kết luận theo `40-severity-scoring.md` §2, gồm cả luật trần. Lệnh trong `checks.md` fail do PR thì tính vào kết luận; chưa chạy được thì nói rõ.
 - `SCORE`: chấm theo rubric. Dùng rubric baseline nếu `.review/profile.md` có `scoring: baseline`, ngược lại dùng rubric mặc định BE/FE. Mỗi tiêu chí có ghi chú bằng chứng. Có vòng trước thì thêm cột điểm vòng trước.
 
-## Bước 4. Ghi output (`output_dir` trong profile, mặc định REPO_ROOT)
+## Bước 4. Ghi output (đường dẫn trong `pr.json.output`, không tự đặt tên file)
 
-`KIND=pr`:
-- `review-<branch-slug>.md` theo `templates/report.md`;
-- `review-<branch-slug>-inline-comments.md` theo `templates/inline-comments.md`. **Giữ đúng định dạng tiêu đề** trong comment HTML của template (script post parse theo đó):
+`KIND=pr`, ghi đè nếu đã có (bản vòng trước đã được chép vào `RUN_DIR/previous-review.md`):
+- `output.report` theo `templates/report.md`;
+- `output.inline` theo `templates/inline-comments.md`. **Giữ đúng định dạng tiêu đề** trong comment HTML của template (script post parse theo đó):
   - một section `## n. \`path\`` cho mỗi file;
   - tiêu đề `### Cxx · dòng a–b · <icon> (<mã>) · <RULE>`;
   - comment chung dạng `### Gx · <tiêu đề>`.
-- Nếu file đã tồn tại (review lần trước): **không ghi đè**. Đổi tên file cũ thành `review-<branch-slug>.round<n>.md` rồi mới ghi file mới.
 
-`KIND=recheck`:
-- `review-<branch-slug>-recheck.md` theo `templates/recheck.md` (file đã tồn tại thì thêm hậu tố `-<n>`).
+`KIND=recheck`: `output.recheck` theo `templates/recheck.md`, ghi đè nếu đã có.
 
 Văn phong theo `50-comment-writing.md` và mode trong `pr.json`:
 - Mode intern luôn có mục 👍 và *Câu hỏi cho buổi review*.

@@ -37,7 +37,13 @@ Bạn chuẩn bị mọi thứ để reviewer chỉ việc đọc. Bạn **khôn
    - **`base..head`**: dùng nguyên.
    - Recheck: base = `RECHECK_FROM`, head = HEAD của branch.
    - `MERGE_BASE = git merge-base <base> <head>`. Diff luôn là `MERGE_BASE..head` (tương đương 3 chấm).
-2. **Thư mục run:** `RUN_DIR = REPO_ROOT/.review/runs/<branch-slug>-<sha ngắn>/` (`branch-slug`: thay `/` bằng `-`).
+2. **Thư mục run.** `BRANCH` = tên nhánh head (PR/MR: `head_branch` từ `pr-source`; không có thì `pr-<n>` / `mr-<iid>`). Chạy:
+
+   ```bash
+   node "RV_SKILL_DIR/scripts/run-dir.mjs" prepare "REPO_ROOT" --branch "<BRANCH>" --kind <pr|recheck>   # recheck khi có RECHECK_FROM
+   ```
+
+   Lệnh xoá dữ liệu trung gian cũ của nhánh rồi tạo mới. Dùng `run_dir` trong kết quả làm `RUN_DIR`, ghi `report`, `inline`, `recheck` vào `pr.json.output`. Không tự ghép đường dẫn output.
 3. **Ghi `RUN_DIR/diff.patch`:** `git diff --find-renames MERGE_BASE <head> -- . <:(exclude) theo exclude_paths>`.
 4. **Depth** (khi `DEPTH=auto`), theo tổng dòng thêm + xoá:
    - < 300 → `quick`;
@@ -49,7 +55,7 @@ Bạn chuẩn bị mọi thứ để reviewer chỉ việc đọc. Bạn **khôn
    - `trusted`: PR không cross-repo, **hoặc** tác giả nằm trong `trusted_authors` của profile, **hoặc** target là branch local không có PR.
    - Ngược lại `untrusted`. Khi `untrusted` và `RUN_CHECKS` không phải `yes`: **không chạy** lệnh nào trong `commands`. Ghi vào `checks.md` lý do "PR từ fork/tác giả ngoài danh sách tin cậy, cần người dùng đồng ý".
    - `RUN_CHECKS=no` thì không chạy, bất kể trust.
-6. **Ghi `RUN_DIR/pr.json`:** `repo_root, target, mode, score, depth, trust, base, head, head_sha, merge_base, provider?, pr_number?, web_url?, api_ok?, source_warnings[]?, is_cross_repository?, title, body, author, commits[] (sha + subject), files[] (path, status, additions, deletions), stats, stacks[], head_is_checked_out, groups[], previous?, agents_planned[]`.
+6. **Ghi `RUN_DIR/pr.json`:** `repo_root, target, mode, score, depth, trust, base, head, head_sha, merge_base, provider?, pr_number?, web_url?, api_ok?, source_warnings[]?, is_cross_repository?, title, body, author, commits[] (sha + subject), files[] (path, status, additions, deletions), stats, stacks[], head_is_checked_out, groups[], previous?, output {report, inline, recheck}, agents_planned[]`.
    - `groups`: chỉ với `deep`. Chia file theo module/thư mục, mỗi nhóm khoảng ≤ 1200 dòng.
    - `head_is_checked_out`: `git rev-parse HEAD` == head sha **và** `git status --porcelain` không có thay đổi ở file trong diff.
    - `agents_planned`:
@@ -67,7 +73,7 @@ Bạn chuẩn bị mọi thứ để reviewer chỉ việc đọc. Bạn **khôn
    - Ghi mã ticket nếu mô tả PR/commit có nhắc.
 9. **Mode intern:**
    - Map ticket từ `ticket_source` với commit/file. Ghi `RUN_DIR/tickets.md`: ticket, yêu cầu chính, file liên quan, phần "Dễ sai"/"DoD" (trích nguyên văn).
-   - Tìm report vòng trước: `output_dir/review-<branch-slug>.md`. Ghi đường dẫn + sha đã review vào `pr.json.previous`.
+   - Report vòng trước: `previous` trong kết quả `run-dir.mjs` (bản chép vào `RUN_DIR/previous-review.md`). Có thì ghi đường dẫn + sha đã review vào `pr.json.previous`.
 10. **File ở head:** nếu `head_is_checked_out` là false, ghi chú để reviewer đọc file bằng `git show <head_sha>:<path>`.
 
 ## Trả về

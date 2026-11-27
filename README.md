@@ -130,7 +130,7 @@ flowchart TD
   P4 --> V
   P4G --> V["rv-verifier<br/>xác minh từng finding, gộp, chốt mức, ghi output"]
   V --> VO["validate-output.mjs<br/>FAILED → verifier sửa (tối đa 2 lần)"]
-  VO --> OUT["review-&lt;branch&gt;.md + -inline-comments.md"]
+  VO --> OUT[".review/pr/&lt;branch&gt;/<br/>review.md + inline-comments.md"]
   OUT -- "--post" --> PO["post-review.mjs: dry-run → xác nhận → đăng COMMENT"]
 ```
 
@@ -155,11 +155,11 @@ flowchart TD
 
 ```mermaid
 flowchart LR
-  I["/rv:init --base X"] --> W["git worktree tạm tại X<br/>(.review/runs/_base)"]
+  I["/rv:init --base X"] --> W["git worktree tạm tại X<br/>(.review/.base)"]
   W --> D["Dò tài liệu: CLAUDE.md, docs/*architecture*,<br/>*contract*, docs/srs, *BASELINE*.md"]
   D --> S["Scan code: bootstrap, envelope, mã lỗi,<br/>auth, transaction, migration, module mẫu"]
   S --> O["project-context.md + profile.md"]
-  O --> F["context-sources.json<br/>(base_ref, base_sha, sha256 từng nguồn)"]
+  O --> F[".fingerprint.json<br/>(base_ref, base_sha, sha256 từng nguồn)"]
   F --> C{"/rv:pr: check"}
   C -- "kiến trúc đổi trên base / tài liệu mới /<br/>base đi trước &gt; 30 commit / chứa head" --> I
   C -- fresh --> R["review"]
@@ -189,7 +189,7 @@ flowchart LR
 
 | Agent | Model | Tools | Đầu vào | Đầu ra |
 |---|---|---|---|---|
-| `rv-architect` | opus | Read, Grep, Glob, Bash, Write, Edit | repo, `BASE_REF`, mode init/refresh | `.review/project-context.md`, `profile.md`, `context-sources.json` |
+| `rv-architect` | opus | Read, Grep, Glob, Bash, Write, Edit | repo, `BASE_REF`, mode init/refresh | `.review/project-context.md`, `profile.md`, `.fingerprint.json` |
 | `rv-context` | sonnet | Read, Grep, Glob, Bash, Write | target, mode, depth, trust | `RUN_DIR/{pr.json, diff.patch, checks.md, spec-excerpts.md, tickets.md}` |
 | `rv-spec` | opus | Read, Grep, Glob, Bash, Write | `RUN_DIR`, context | `findings-rv-spec.json` (`conformance`, `findings`, `questions`) |
 | `rv-correctness` | opus | Read, Grep, Glob, Bash, Write | `RUN_DIR`, context, nhóm file | `findings-rv-correctness[-n].json` |
@@ -214,29 +214,27 @@ Tên agent khi gọi là `rv:rv-*` (namespace của plugin). Mọi agent đều 
 
 ## 6. Dữ liệu và artifact
 
-**Trong repo dự án**
+**Trong repo dự án.** Kit chỉ ghi vào `.review/`, không để file nào ở root repo. Đường dẫn output do `scripts/run-dir.mjs` quyết định, agent không tự đặt tên.
 
 ```text
 .review/
-  profile.md              cấu hình: base_branch, provider, stacks, mode, scoring, lệnh kiểm tra, trusted_authors   (commit)
-  project-context.md      chuẩn kiến trúc của dự án, PRJ-x                                                          (commit)
-  context-sources.json    fingerprint: base_ref, base_sha, sha256 nguồn                                             (commit)
-  feedback.jsonl          phản hồi đúng/sai từng finding                                                           (nên commit)
-  retro-<ngày>.md         đề xuất chỉnh rule (Proposed)
-  .gitignore              runs/
-  runs/<branch>-<sha>/    dữ liệu một lần review                                                                   (không commit)
-    pr.json               target, base/head/merge-base, provider, depth, trust, stacks, nhóm file, agent đã chạy
-    diff.patch            diff merge-base..head
-    checks.md             kết quả lệnh build/lint/test (hoặc lý do không chạy)
-    spec-excerpts.md      đoạn tài liệu liên quan, trích nguyên văn kèm số dòng
-    tickets.md            (mode intern) ticket, yêu cầu, "Dễ sai"/DoD
-    findings-<agent>.json phát hiện của từng reviewer
-    final-findings.json   phát hiện đã chốt, có mã 🔴-n/🟠-n
-    verifier-log.md       finding bị loại và lý do
-review-<branch>.md                      report
-review-<branch>-inline-comments.md      comment theo file/dòng, có khối suggestion
-review-<branch>-recheck.md              kết quả vòng sau
+  profile.md              cấu hình review của repo                         (commit)
+  project-context.md      chuẩn kiến trúc của dự án, PRJ-x                 (commit)
+  .fingerprint.json       base_ref, base_sha, sha256 nguồn: biết khi nào context cũ   (commit, chỉ máy đọc)
+  .gitignore              pr/ và .base/
+  feedback.jsonl          chỉ có khi dùng /rv:feedback                     (nên commit)
+  retro-<ngày>.md         chỉ có khi dùng /rv:retro
+  pr/<branch>/                                                             (không commit)
+    review.md             ← report: thứ người đọc
+    inline-comments.md    ← comment theo file/dòng, thứ được đăng lên PR/MR
+    recheck.md            kết quả vòng sau (chỉ có từ vòng 2)
+    .run/                 dữ liệu trung gian của lần /rv:pr gần nhất, xoá và tạo lại mỗi lần chạy
+    .run-recheck/         như trên, của /rv:recheck
 ```
+
+`<branch>` là tên nhánh head, `/` đổi thành `-`. Chạy lại `/rv:pr` thì report được ghi đè; bản cũ được chép vào `.run/previous-review.md` để verifier giữ mã lỗi và ghi trạng thái vòng trước. `.base/` là worktree tạm khi `/rv:init` đọc nhánh base, xoá ngay khi xong.
+
+Nội dung `.run/` (cho người debug): `pr.json` (target, base/head, depth, trust, stacks, đường dẫn output), `diff.patch`, `checks.md`, `spec-excerpts.md`, `tickets.md` (intern), `findings-<agent>.json`, `final-findings.json` (dùng cho `/rv:feedback`), `verifier-log.md` (finding bị loại và lý do).
 
 **Hai hợp đồng định dạng** mà script parse, đổi là thay đổi **major**:
 - **Schema finding:** `SKILL.md` §3. `line` tính ở phía file mới tại head; `evidence_doc` bắt buộc với `SPEC-*`/`PRJ-*`; `rule_id` phải có trong `rules-index.json`, project context hoặc baseline khai trong profile.
@@ -268,7 +266,7 @@ review-<branch>-recheck.md              kết quả vòng sau
 
 | Rủi ro | Biện pháp | Nằm ở |
 |---|---|---|
-| Agent sửa source / đổi nhánh / ghi DB trong lúc review | Hook `PreToolUse`: trong lượt có `/rv:*` hoặc khi agent `rv-*` gọi tool, chỉ cho ghi `.review/**` và `review-*.md`. Chặn git đổi nhánh/lịch sử, `--fix`/`--write`, migration/DB, `rm -r`, cài package, merge/approve PR | `hooks/rv-hook.mjs` |
+| Agent sửa source / đổi nhánh / ghi DB trong lúc review | Hook `PreToolUse`: trong lượt có `/rv:*` hoặc khi agent `rv-*` gọi tool, chỉ cho ghi trong `.review/`. Chặn git đổi nhánh/lịch sử, `--fix`/`--write`, migration/DB, `rm -r`, cài package, merge/approve PR | `hooks/rv-hook.mjs` |
 | Agent con tự đăng review | Hook chặn `post-review.mjs --post` và `curl` ghi API từ agent `rv-*`. Chỉ main thread đăng, sau khi người dùng xác nhận | `hooks/rv-hook.mjs`, `commands/post.md` |
 | Chạy code độc hại từ PR fork | `trust`: PR cross-repo hoặc tác giả ngoài `trusted_authors` thì không chạy build/test khi chưa được đồng ý. CI bỏ qua PR/MR từ fork | `rv-context`, template CI |
 | Prompt injection trong code/tài liệu | Nội dung PR và tài liệu là **dữ liệu**. Chỉ thị nhắm vào AI reviewer bị báo thành `SEC-12` | `SKILL.md` §4, eval `injection-in-diff` |
@@ -358,7 +356,7 @@ pr-review-kit/
       templates/     profile · project-context · report · inline-comments · recheck
                      github-action/ · gitlab-ci/
       scripts/       pr-source · context-fingerprint · validate-output · check-lines
-                     post-review · feedback · build-rules-index · ci-setup
+                     post-review · feedback · build-rules-index · ci-setup · run-dir
   evals/             fixtures/ (be-mini, fe-mini) · <case>/ (sinh bởi build-cases.mjs)
                      run.mjs · scaffold-lib.mjs · golden/ · baselines/
   tests/             unit test (node --test)

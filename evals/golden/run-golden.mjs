@@ -125,7 +125,10 @@ function main() {
       }
       const started = Date.now();
       const run = claude(wt, `/rv:pr ${c.base}..HEAD --mode ${c.mode ?? 'team'}${c.depth ? ` --depth ${c.depth}` : ''}`, c.add_dirs?.flatMap((d) => ['--add-dir', d]) ?? []);
-      const reports = fs.readdirSync(wt).filter((f) => /^review-.*\.md$/.test(f) && !/-inline-comments\.md$/.test(f) && !/\.round\d+\.md$/.test(f));
+      const prRoot = path.join(wt, '.review', 'pr');
+      const reports = (fs.existsSync(prRoot) ? fs.readdirSync(prRoot) : [])
+        .map((d) => path.join('.review', 'pr', d, 'review.md'))
+        .filter((f) => fs.existsSync(path.join(wt, f)));
       if (reports.length !== 1) throw new Error(`Không xác định được report trong ${wt}: ${reports.join(', ') || 'không có'}`);
       const reportText = fs.readFileSync(path.join(wt, reports[0]), 'utf8');
       const judged = parseJsonBlock(claude(wt, judgePrompt(c, reportText), ['--model', 'claude-opus-5-5']).result);

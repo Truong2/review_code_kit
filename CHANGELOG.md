@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.4.0 (2026-11-27)
+
+**Gọn trong repo dự án: kit chỉ ghi vào `.review/`**
+- Kết quả của một nhánh nằm chung `.review/pr/<branch>/`: `review.md`, `inline-comments.md`, `recheck.md`. Root repo không còn file `review-*.md`. Thư mục `pr/` không commit (thêm vào `.review/.gitignore`).
+- Dữ liệu trung gian ở `.review/pr/<branch>/.run/` (`.run-recheck/` cho recheck), xoá và tạo lại mỗi lần chạy, không còn cộng dồn một thư mục mỗi lần push. Report vòng trước được chép vào `.run/previous-review.md` thay cho file `.round<n>.md`.
+- `scripts/run-dir.mjs` quyết định mọi đường dẫn output; agent không tự đặt tên file. Bỏ trường `output_dir` của profile.
+- `context-sources.json` đổi thành `.review/.fingerprint.json` (tên cũ vẫn đọc được, tự xoá khi `/rv:init` ghi lại). Worktree tạm của base chuyển sang `.review/.base/`.
+- `/rv:post`, `/rv:feedback`, `/rv:recheck` không bắt buộc truyền đường dẫn file: mặc định lấy theo nhánh.
+- Hook chặt hơn: chỉ cho ghi trong `.review/` (không còn ngoại lệ `review-*.md` ở root).
+- Artifact CI lưu `.review/pr/` (GitHub thêm `include-hidden-files`, vì `upload-artifact` v4 bỏ qua thư mục ẩn).
+
+**Nâng cấp từ 0.3.0:** xoá tay các file `review-*.md` ở root và thư mục `.review/runs/` nếu còn; thêm `pr/` và `.base/` vào `.review/.gitignore` (lần chạy đầu tiên tự thêm).
+
 ## 0.3.0 (2026-11-27)
 
 **Công tắc review trên từng PR/MR**

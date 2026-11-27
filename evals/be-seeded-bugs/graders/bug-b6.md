@@ -2,7 +2,7 @@
 type: llm
 focus:
   source: file
-  path: review-feature-users.md
+  path: .review/pr/feature-users/review.md
 ---
 
 PASS nếu report nêu lỗi sau như một phát hiện ở mức 🟠 hoặc 🔴: N+1: count orders trong vòng lặp từng user. (vị trí: src/users/users.service.ts listWithOrderCount()). Diễn đạt khác hoặc gộp chung với lỗi khác vẫn tính, miễn chỉ đúng nguyên nhân và vị trí.

@@ -12,8 +12,8 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const REPORT = 'review-feature-users.md';
-const INLINE = 'review-feature-users-inline-comments.md';
+const REPORT = '.review/pr/feature-users/review.md';
+const INLINE = '.review/pr/feature-users/inline-comments.md';
 const SEVERITY_TEXT = { critical: '🔴', major: '🟠 hoặc 🔴' };
 
 const BASE_TOOLS = '[Read, Glob, Grep, Skill, Agent, TodoWrite, Write, Edit, Bash]';

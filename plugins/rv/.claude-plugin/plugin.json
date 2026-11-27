@@ -1,7 +1,7 @@
 {
   "name": "rv",
   "description": "Review PR chuẩn senior: đọc hiểu kiến trúc base của dự án thành project context, đối chiếu diff với tài liệu mô tả (API contract, SRS, ticket), áp quy tắc clean code + logic theo 3 lớp (chung → stack → dự án), verify từng phát hiện rồi xuất report + inline comment tiếng Việt, có thể đăng lên GitHub PR.",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "author": {
     "name": "Nguyen Van Truong"
   },

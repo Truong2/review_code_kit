@@ -1,18 +1,18 @@
 ---
 description: Review vòng sau - kiểm trạng thái từng phát hiện của report cũ trên các commit sửa, tìm lỗi mới phát sinh khi sửa, và tự ghi feedback cho lỗi đã sửa đúng.
-argument-hint: "<đường dẫn report vòng trước> [branch | link PR/MR | !iid]"
+argument-hint: "[report vòng trước] [branch | link PR/MR | !iid]"
 ---
 
 Kiểm tra lại: $ARGUMENTS
 
-Bạn là main thread điều phối, không tự review. Hook của plugin chỉ cho ghi `.review/` và `review-*.md`.
+Bạn là main thread điều phối, không tự review. Hook của plugin chỉ cho ghi trong `.review/`.
 
 Biến dùng trong brief:
 - `RV_SKILL_DIR` = `${CLAUDE_PLUGIN_ROOT}/skills/senior-review-standard`
 - `SCRIPTS` = `${CLAUDE_PLUGIN_ROOT}/skills/senior-review-standard/scripts`
 - `REPO_ROOT` = `git rev-parse --show-toplevel`
 
-1. Đọc report vòng trước. Lấy `RECHECK_FROM` = sha mà report đã review, tìm theo thứ tự:
+1. Đọc report vòng trước. Không truyền thì dùng `.review/pr/<branch-slug>/review.md` của target (PR/MR: `head_branch` từ `pr-source.mjs resolve`; slug: `/` đổi thành `-`). Lấy `RECHECK_FROM` = sha mà report đã review, tìm theo thứ tự:
    - "Số dòng tính tại commit `<sha>`";
    - "dừng ở `<sha>`";
    - sha cuối trong dòng *Phạm vi*.
@@ -31,4 +31,4 @@ Biến dùng trong brief:
    - số lỗi cũ đã sửa / chưa sửa / sửa một phần;
    - lỗi mới;
    - kết luận;
-   - đường dẫn file recheck.
+   - đường dẫn file recheck (`pr.json.output.recheck`).

@@ -28,10 +28,10 @@ Context là **chuẩn để so PR**. Nếu đọc working tree trong lúc đang 
 1. Resolve `BASE_SHA = git rev-parse <BASE_REF>`. Tạo worktree tạm chỉ để đọc:
 
 ```bash
-git -C "REPO_ROOT" worktree add --detach "REPO_ROOT/.review/runs/_base" <BASE_SHA>
+git -C "REPO_ROOT" worktree add --detach "REPO_ROOT/.review/.base" <BASE_SHA>
 ```
 
-   Mọi lần đọc code và tài liệu trong repo đều đọc trong `.review/runs/_base/`. Số dòng ghi vào context là số dòng tại `BASE_SHA`.
+   Mọi lần đọc code và tài liệu trong repo đều đọc trong `.review/.base/`. Số dòng ghi vào context là số dòng tại `BASE_SHA`.
 2. Đọc `RV_SKILL_DIR/references/05-architecture-discovery.md` và làm đúng 6 bước trong đó. Danh sách tài liệu ứng viên:
 
 ```bash
@@ -51,12 +51,12 @@ node "RV_SKILL_DIR/scripts/context-fingerprint.mjs" discover "REPO_ROOT" --base 
    - Mục 8 *Tài liệu lệch code* chỉ ghi chỗ lệch **trên base**. Không có mục "nợ cũ" nào được dùng để miễn trừ dòng nằm trong diff của PR.
    - `MODE=refresh`: giữ nguyên khối `<!-- manual --> … <!-- /manual -->`; giữ ID `PRJ-x` cũ cho quy ước không đổi (report cũ đang trích); quy ước mới đánh số tiếp; quy ước bỏ thì ghi `(đã bỏ)`, không tái dùng ID.
 5. Có baseline review riêng (ví dụ `CODE_REVIEW_BASELINE.md`): ghi mục 9 (đường dẫn, nhóm ID, rule nào áp được cho repo này) và đặt `scoring: baseline` nếu baseline có rubric.
-6. Tạo `.review/.gitignore` với nội dung `runs/` nếu chưa có.
+6. Bảo đảm `.review/.gitignore` có hai dòng `pr/` và `.base/` (thêm dòng còn thiếu, giữ dòng khác).
 7. Ghi fingerprint rồi xoá worktree tạm:
 
 ```bash
 node "RV_SKILL_DIR/scripts/context-fingerprint.mjs" write "REPO_ROOT" --base <BASE_REF> --arch <tài liệu kiến trúc + file code đã dùng làm bằng chứng> --spec <tài liệu trong Spec index>
-git -C "REPO_ROOT" worktree remove --force "REPO_ROOT/.review/runs/_base"
+git -C "REPO_ROOT" worktree remove --force "REPO_ROOT/.review/.base"
 ```
 
 ## Quy tắc
