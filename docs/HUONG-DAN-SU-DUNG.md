@@ -35,26 +35,38 @@ Không cần cài `gh` hay `glab`.
 
 ## 1. Cài kit vào Claude Code
 
-**Bước 1.** Lấy kit về máy:
-Clone repo kit về một thư mục cố định, ví dụ `D:\tools\pr-review-kit`. Các lệnh dưới dùng đường dẫn này.
+Kit là một plugin marketplace trên GitHub: Claude Code tự tải về và cập nhật, **không cần clone**.
 
-**Bước 2.** Mở Claude Code ở bất kỳ thư mục nào và gõ:
+### 1.1. Cài cho riêng bạn (mọi repo trên máy)
+
+Trong Claude Code gõ:
 
 ```text
-/plugin marketplace add D:\tools\pr-review-kit
+/plugin marketplace add Truong2/review_code_kit
 /plugin install rv@pr-review-kit
 ```
 
 Hoặc chạy trong terminal:
 
 ```bash
-claude plugin marketplace add "D:/tools/pr-review-kit"
+claude plugin marketplace add Truong2/review_code_kit
 claude plugin install rv@pr-review-kit
 ```
 
-Plugin cài ở phạm vi user: mọi repo trên máy đều dùng được.
+Kit nằm ở GitLab hay git server khác thì thay `Truong2/review_code_kit` bằng URL git đầy đủ (vd. `https://gitlab.example.com/nhom/pr-review-kit.git`). Repo private thì máy phải có sẵn quyền `git clone` repo đó.
 
-**Bước 3.** Kiểm tra:
+### 1.2. Cài cho cả team của một dự án (khuyên dùng)
+
+Trong thư mục repo dự án:
+
+```bash
+claude plugin marketplace add Truong2/review_code_kit --scope project
+claude plugin install rv@pr-review-kit --scope project
+```
+
+Hai lệnh ghi khai báo marketplace và plugin vào `.claude/settings.json` của dự án. Commit file này. Thành viên khác clone dự án, mở Claude Code và tin cậy thư mục thì được nhắc cài kit tự động, không ai phải gõ lệnh cài.
+
+### 1.3. Kiểm tra
 
 ```bash
 claude plugin list            # phải thấy rv@pr-review-kit kèm version
@@ -63,7 +75,7 @@ claude plugin details rv@pr-review-kit
 
 Mở một phiên Claude Code mới và gõ `/rv:`: phải hiện `rv:init`, `rv:pr`, `rv:recheck`, `rv:post`, `rv:feedback`, `rv:retro`.
 
-> Cài từ thư mục local thì plugin đọc thẳng thư mục kit. Sửa kit xong, mở phiên Claude Code mới là có hiệu lực.
+> **Người bảo trì kit** muốn thử bản đang sửa thì dùng đường dẫn thư mục thay cho tên repo: `claude plugin marketplace add "D:/path/to/pr-review-kit"`. Claude Code đọc thẳng thư mục đó; sửa xong, mở phiên mới là có hiệu lực.
 
 ---
 
@@ -108,10 +120,12 @@ export GITHUB_TOKEN="<dán token>"
 
 ### 2.4. Kiểm tra kết nối
 
-Trong thư mục repo dự án:
+Cách dễ nhất: chạy `/rv:init` trong repo dự án (mục 3). Bước kiểm kết nối sẽ báo provider và tình trạng token.
+
+Muốn kiểm riêng thì chạy script của kit trong thư mục repo dự án. Kit cài từ marketplace nằm ở `~/.claude/plugins/marketplaces/pr-review-kit/`:
 
 ```bash
-node "D:/tools/pr-review-kit/plugins/rv/skills/senior-review-standard/scripts/pr-source.mjs" resolve "!1"
+node ~/.claude/plugins/marketplaces/pr-review-kit/plugins/rv/skills/senior-review-standard/scripts/pr-source.mjs resolve "!1"
 ```
 
 | Kết quả | Ý nghĩa |
@@ -347,13 +361,13 @@ Kit sẽ:
 3. **Settings → CI/CD → Variables**, bật *Masked*:
    - `ANTHROPIC_API_KEY`;
    - `RV_GITLAB_TOKEN` (token vừa tạo);
-   - `RV_KIT_REPO` (URL git của repo kit; private thì kèm token đọc).
+   - `RV_KIT_REPO` (tuỳ chọn): chỉ cần khi dùng bản fork/private của kit. Mặc định cài từ `Truong2/review_code_kit`.
 4. Kiểm tra project có **GitLab Runner** chạy được image Docker: *Settings → CI/CD → Runners*. Server tự host thường do admin cấp.
 5. Commit `.review/`, `.gitlab-ci.yml`, `.gitlab/rv-review.gitlab-ci.yml`.
 
 **GitHub.** Kit tạo `.github/workflows/rv-review.yml`. Bạn làm tiếp:
 1. Secret `ANTHROPIC_API_KEY`.
-2. Sửa `RV_KIT_REPO` trong file (kit private thì thêm secret `RV_KIT_TOKEN`).
+2. `RV_KIT_REPO` trong file đã trỏ sẵn tới repo kit. Chỉ sửa khi dùng bản fork/private (kèm secret `RV_KIT_TOKEN`).
 3. Commit.
 
 ### 9.2. Bật review trên từng PR/MR

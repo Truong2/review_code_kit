@@ -13,7 +13,8 @@
 # CẦN (Settings → CI/CD → Variables, nên bật Masked):
 #   ANTHROPIC_API_KEY   khoá API Claude
 #   RV_GITLAB_TOKEN     Project Access Token (role Developer, scope `api`) để đọc MR và đăng comment
-#   RV_KIT_REPO         URL git của repo pr-review-kit (kèm token đọc nếu repo kit private)
+#   RV_KIT_REPO         (tuỳ chọn) repo marketplace của kit; mặc định Truong2/review_code_kit trên GitHub.
+#                       Dùng bản fork/private thì đặt URL git đầy đủ, kèm token đọc
 # Project phải có pipeline cho MR (merge_request_event) và một GitLab Runner chạy được image Docker.
 # Nếu .gitlab-ci.yml có `workflow: rules`, phải cho phép: `- if: $CI_PIPELINE_SOURCE == "merge_request_event"`.
 # Commit sẵn .review/profile.md + .review/project-context.md (chạy /rv:init trên máy trước).
@@ -43,7 +44,7 @@ rv-review:
     - git fetch origin "$CI_MERGE_REQUEST_TARGET_BRANCH_NAME"
     - if [ -f pnpm-lock.yaml ]; then corepack enable && pnpm install --frozen-lockfile; elif [ -f yarn.lock ]; then corepack enable && yarn install --frozen-lockfile; elif [ -f package-lock.json ]; then npm ci; fi
     - npm install -g @anthropic-ai/claude-code
-    - claude plugin marketplace add "$RV_KIT_REPO"
+    - claude plugin marketplace add "${RV_KIT_REPO:-Truong2/review_code_kit}"
     - claude plugin install rv@pr-review-kit
     - export GITLAB_TOKEN="$RV_GITLAB_TOKEN"
     - >

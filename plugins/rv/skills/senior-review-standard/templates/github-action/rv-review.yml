@@ -7,7 +7,7 @@
 #                    comment tổng "Review tự động (rv)" được cập nhật tại chỗ.
 #   - Mode intern:   gắn thêm label `rv-intern`.
 #
-# CẦN: secret ANTHROPIC_API_KEY; sửa RV_KIT_REPO (repo kit private thì thêm secret RV_KIT_TOKEN);
+# CẦN: secret ANTHROPIC_API_KEY. RV_KIT_REPO mặc định là repo kit public; dùng bản fork/private thì sửa và thêm secret RV_KIT_TOKEN;
 #      commit sẵn .review/profile.md + .review/project-context.md.
 # AN TOÀN: không chạy PR từ fork (trừ khi người có quyền chạy tay qua Run workflow); chỉ đăng comment, không approve/merge.
 name: rv-review
@@ -36,7 +36,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  RV_KIT_REPO: OWNER/pr-review-kit # TODO: sửa
+  RV_KIT_REPO: Truong2/review_code_kit # repo marketplace của kit
 
 jobs:
   gate:
