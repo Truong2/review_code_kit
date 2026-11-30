@@ -73,7 +73,7 @@ Token cho phép kit đọc tiêu đề, mô tả, nhánh đích của MR và đ�
 
 > **Không dán token vào chat với Claude, không ghi token vào file trong repo.** Chỉ đặt token vào biến môi trường.
 
-### 2.1. GitLab (ví dụ `git.ekotek.vn`)
+### 2.1. GitLab (gitlab.com hoặc GitLab tự host)
 
 1. Đăng nhập GitLab → avatar → **Edit profile** → **Access tokens** (hoặc **Personal access tokens**).
 2. **Add new token**: đặt tên `rv-review`, chọn ngày hết hạn, chọn scope:
@@ -186,7 +186,7 @@ Muốn thêm quy ước riêng thì ghi vào mục **10. Ghi chú tay** (giữ n
 Đứng trong thư mục repo dự án (nhánh nào cũng được, kit không đổi nhánh của bạn):
 
 ```text
-/rv:pr https://git.ekotek.vn/nhom/du-an/-/merge_requests/3
+/rv:pr https://gitlab.example.com/nhom/du-an/-/merge_requests/3
 /rv:pr !3                         # MR !3 của origin (GitLab)
 /rv:pr #42                        # PR/MR số 42 của origin
 /rv:pr https://github.com/acme/api/pull/42
@@ -334,7 +334,7 @@ Kit sẽ:
 2. hỏi rồi tạo 2 label công tắc `rv-auto-review` và `rv-intern` (cần token có quyền ghi);
 3. nhắc các biến cần khai.
 
-**GitLab** (ví dụ `git.ekotek.vn`). Kit tạo `.gitlab/rv-review.gitlab-ci.yml`. Bạn làm tiếp:
+**GitLab** (gitlab.com hoặc tự host). Kit tạo `.gitlab/rv-review.gitlab-ci.yml`. Bạn làm tiếp:
 1. Thêm vào `.gitlab-ci.yml` của dự án (chưa có file này thì tạo mới):
 
    ```yaml

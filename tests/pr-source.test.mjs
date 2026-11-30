@@ -8,7 +8,7 @@ const post = await importScript('post-review.mjs');
 
 test('parseTarget: link GitHub, link GitLab tự host (group lồng), !iid, #n, gh:/gl:', () => {
   assert.deepEqual(src.parseTarget('https://github.com/acme/api/pull/42/files'), { provider: 'github', host: 'github.com', project: 'acme/api', number: 42, via: 'url' });
-  assert.deepEqual(src.parseTarget('https://git.ekotek.vn/truong.nguyen/sub/backend/-/merge_requests/7/diffs'), { provider: 'gitlab', host: 'git.ekotek.vn', project: 'truong.nguyen/sub/backend', number: 7, via: 'url' });
+  assert.deepEqual(src.parseTarget('https://gitlab.example.com/team/sub/backend/-/merge_requests/7/diffs'), { provider: 'gitlab', host: 'gitlab.example.com', project: 'team/sub/backend', number: 7, via: 'url' });
   assert.deepEqual(src.parseTarget('!3'), { provider: 'gitlab', number: 3, via: 'remote' });
   assert.deepEqual(src.parseTarget('#12'), { number: 12, via: 'remote' });
   assert.deepEqual(src.parseTarget('12'), { number: 12, via: 'remote' });
@@ -18,7 +18,7 @@ test('parseTarget: link GitHub, link GitLab tự host (group lồng), !iid, #n, 
 });
 
 test('parseRemote: https, ssh, scp-like, port; đường dẫn local trả null', () => {
-  assert.deepEqual(src.parseRemote('https://git.ekotek.vn/truong.nguyen/backend_tranning.git'), { host: 'git.ekotek.vn', project: 'truong.nguyen/backend_tranning' });
+  assert.deepEqual(src.parseRemote('https://gitlab.example.com/team/backend.git'), { host: 'gitlab.example.com', project: 'team/backend' });
   assert.deepEqual(src.parseRemote('git@github.com:acme/api.git'), { host: 'github.com', project: 'acme/api' });
   assert.deepEqual(src.parseRemote('ssh://git@gitlab.example.com:2222/group/sub/proj.git'), { host: 'gitlab.example.com', project: 'group/sub/proj' });
   assert.equal(src.parseRemote('D:/repos/local'), null);
@@ -27,10 +27,10 @@ test('parseRemote: https, ssh, scp-like, port; đường dẫn local trả null'
 
 test('provider theo host: github.com là GitHub, host khác là GitLab; profile ép được', () => {
   assert.equal(src.providerOfHost('github.com'), 'github');
-  assert.equal(src.providerOfHost('git.ekotek.vn'), 'gitlab');
+  assert.equal(src.providerOfHost('gitlab.example.com'), 'gitlab');
   assert.equal(src.providerOfHost('ghe.corp.local', 'github'), 'github');
   assert.equal(src.apiBase('github', 'ghe.corp.local'), 'https://ghe.corp.local/api/v3');
-  assert.equal(src.apiBase('gitlab', 'git.ekotek.vn'), 'https://git.ekotek.vn/api/v4');
+  assert.equal(src.apiBase('gitlab', 'gitlab.example.com'), 'https://gitlab.example.com/api/v4');
 });
 
 test('normalizeMeta GitLab: target_branch, diff_refs, MR từ fork', () => {
