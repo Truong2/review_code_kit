@@ -22,7 +22,7 @@ Với **mỗi hàm bị thêm/sửa**:
 3. **Migration/entity**: đọc từng lệnh SQL trong `up()`/`down()`.
    - Lệnh nào đụng bảng/ràng buộc ngoài phạm vi ticket → nghi drift (NEST-28/29). Xác minh bằng cách tìm ràng buộc đó trong entity.
    - Kiểm dữ liệu cũ có vi phạm ràng buộc mới không.
-   - Nếu profile có lệnh kiểm drift (ví dụ `migration:generate --dryrun`) và `checks.md` đã chạy thì dùng kết quả đó.
+   - Nếu profile có lệnh kiểm drift (ví dụ `migration:generate <path> --check`, exit 0 khi không có thay đổi) và `checks.md` đã chạy thì dùng kết quả đó.
 4. **Transaction**: liệt kê mọi lệnh ghi trong nghiệp vụ. Có dùng chung manager không? Có `release`/rollback không? Side effect đặt trước hay sau commit? Có nuốt lỗi không?
 5. **Test**: với các nhánh ở bước 1, nhánh nào có test chứng minh? Test nào là tautology (assert đúng giá trị mock vừa cấu hình), tên sai? Ghi rõ danh sách nhánh thiếu test.
 

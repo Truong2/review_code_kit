@@ -29,8 +29,19 @@ Với mỗi finding (kể cả 🟡):
 1. Mở code tại `file:line` ở head (`git show <head_sha>:<path>` nếu head không checkout) và đọc đủ ngữ cảnh: hàm gọi tới, filter/pipe/interceptor global, base class.
 2. Lần theo `scenario`. Kết quả có đúng như finding nói không? Có lớp nào khác đã chặn không (filter global map lỗi, DB constraint, guard global, interceptor)?
 3. Finding SPEC/PRJ: mở `evidence_doc`, kiểm câu trích có đúng nguyên văn và đúng phạm vi endpoint/màn hình không.
-4. Phân loại: **giữ** / **sửa** (đổi mức, đổi dòng, sửa mô tả) / **loại** (ghi lý do vào `RUN_DIR/verifier-log.md`).
-5. Nghi ngờ quan trọng (🔴/🟠) mà chỉ đọc code không đủ chắc: được phép chạy test đơn lẻ hoặc viết test tạm **trong RUN_DIR** (không sửa source, không ghi DB thật) để chứng minh. Không chứng minh được thì hạ mức hoặc chuyển thành câu hỏi.
+4. **Đối chiếu nguồn gốc của rule** (với rule có trong kit: CC, LG, SEC, TST, NEST, EXP, RE, NX, SPEC). Gom mọi `rule_id` rồi tra một lần:
+
+   ```bash
+   node "RV_SKILL_DIR/scripts/sources.mjs" lookup <RULE-ID...>
+   ```
+
+   Thẻ nguồn cho biết sách/docs/chuẩn thật sự nói gì, kèm ngoại lệ và phiên bản. Kiểm finding có khớp không:
+   - code có thuộc phạm vi nguồn nói tới không (đúng phiên bản trong `package.json`, không rơi vào ngoại lệ);
+   - mức có quá tay so với điều nguồn nói không.
+
+   Nguồn không ủng hộ thì sửa hoặc loại, ghi `SRC-…` làm lý do trong `verifier-log.md`. Khớp thì ghi các `SRC-…` đã dùng vào `source_refs` của finding. Trường này chỉ để kiểm chứng, **không** đưa vào report hay comment.
+5. Phân loại: **giữ** / **sửa** (đổi mức, đổi dòng, sửa mô tả) / **loại** (ghi lý do vào `RUN_DIR/verifier-log.md`).
+6. Nghi ngờ quan trọng (🔴/🟠) mà chỉ đọc code không đủ chắc: được phép chạy test đơn lẻ hoặc viết test tạm **trong RUN_DIR** (không sửa source, không ghi DB thật) để chứng minh. Không chứng minh được thì hạ mức hoặc chuyển thành câu hỏi.
 
 ## Bước 2. Gộp và chốt
 

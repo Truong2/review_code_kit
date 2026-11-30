@@ -6,6 +6,13 @@ import { join } from 'node:path';
 import { KIT, PLUGIN, SKILL, importScript } from './helpers.mjs';
 
 const { buildIndex, referencedIds, loadIndex } = await importScript('build-rules-index.mjs');
+const { checkCorpus } = await importScript('sources.mjs');
+
+test('kho nguồn: mọi rule có thẻ nguồn gốc, thẻ đúng luật (ID, Mục, Rule có thật, bản quyền/NC/ND không trích)', () => {
+  const r = checkCorpus({ strict: true });
+  assert.deepEqual(r.errors, [], r.errors.join('\n'));
+  assert.deepEqual(r.uncovered, []);
+});
 
 function frontmatter(file) {
   const m = /^---\r?\n([\s\S]*?)\r?\n---/.exec(readFileSync(file, 'utf8'));

@@ -16,7 +16,7 @@ Dành cho `rv-spec`. Câu hỏi duy nhất: **code trong diff có làm đúng đ
 | ID | Đối chiếu | Lỗi hay gặp | Mức mặc định |
 |---|---|---|---|
 | SPEC-1 | Method + path + quyền (role nào gọi được) | Path số ít/số nhiều lệch; thiếu guard role mà tài liệu yêu cầu; route admin mở cho member | 🔴 nếu mở quyền, 🟠 còn lại |
-| SPEC-2 | HTTP status thành công và lỗi | Tài liệu ghi 200 nhưng `@Post()` mặc định 201; `meta.code` khác HTTP status thật; lỗi nghiệp vụ trả 500 | 🟠 |
+| SPEC-2 | HTTP status thành công và lỗi | Tài liệu ghi 200 nhưng `@Post()` mặc định 201 (vẫn là finding vì client so `=== 200` sẽ hỏng; kèm câu hỏi `doc-conflict` vì RFC 9110 khuyên POST tạo mới trả 201); `meta.code` khác HTTP status thật; lỗi nghiệp vụ trả 500 | 🟠 |
 | SPEC-3 | Envelope response | Trả entity trần thay vì `{ data, meta }`; list thiếu `pagination`; DELETE trả `undefined` nên mất `data` | 🟠 |
 | SPEC-4 | Field response: tên, kiểu, nullable, có/không có | Lộ field thừa (`password`, `deletedAt`); thiếu field tài liệu có; `null` vs vắng mặt; ngày sai format | 🔴 nếu lộ dữ liệu nhạy cảm, 🟠 còn lại |
 | SPEC-5 | Request: field bắt buộc, ràng buộc (độ dài, enum, format), hành vi với `null`/field lạ | DTO lỏng hơn tài liệu (cho `null` lọt vào cột NOT NULL → 500); chặt hơn tài liệu (từ chối input hợp lệ) | 🟠 |

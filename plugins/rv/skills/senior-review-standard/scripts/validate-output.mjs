@@ -9,11 +9,13 @@
 //   2. report có đủ các mục bắt buộc theo kind/mode
 //   3. inline-comments parse được hết (unparsed = 0), dòng comment nằm trong 1 hunk của diff
 //   4. mã 🔴/🟠 nhất quán giữa final-findings, report và inline-comments
+//   5. source_refs của final-findings trỏ tới thẻ có thật trong sources/
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { basename, dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { parseInlineComments, parseDiffRightLines } from './post-review.mjs';
 import { loadIndex } from './build-rules-index.mjs';
+import { loadSources } from './sources.mjs';
 
 export const SEVERITIES = ['critical', 'major', 'minor', 'suggestion', 'praise'];
 const CODE_PREFIX = { critical: '🔴', major: '🟠' };
@@ -118,10 +120,47 @@ export function codesInReport(md) {
   return new Set([...md.matchAll(/^#{2,4}\s+([🔴🟠]-\d+[a-z]?)\./gmu)].map((m) => m[1]));
 }
 
+/**
+ * source_refs của final-findings: mỗi SRC-… phải có thật trong sources/ (lỗi).
+ * Finding có rule được kho nguồn phủ mà không ghi source_refs: cảnh báo (verifier chưa đối chiếu nguồn).
+ */
+export function checkSourceRefs(finals, corpus = loadSources()) {
+  const errors = [];
+  const warnings = [];
+  const cards = corpus.flatMap((s) => s.cards);
+  if (!cards.length) return { errors, warnings };
+  const ids = new Set(cards.map((c) => c.id));
+  const covered = new Set(cards.flatMap((c) => c.rules));
+  const missing = [];
+  finals.forEach((f, i) => {
+    if (!f || f.severity === 'praise') return;
+    if (f.source_refs === undefined) {
+      const rules = String(f.rule_id || '').match(/\b[A-Z]+-\d+\b/g) || [];
+      if (rules.some((r) => covered.has(r))) missing.push(f.code || f.id || `#${i}`);
+      return;
+    }
+    if (!Array.isArray(f.source_refs)) return void errors.push(`final-findings[${i}]: source_refs phải là mảng SRC-…`);
+    for (const r of f.source_refs) if (!ids.has(r)) errors.push(`final-findings[${i}]: source_refs ${r} không có trong sources/`);
+  });
+  if (missing.length) warnings.push(`${missing.length} finding chưa ghi source_refs dù rule có nguồn (verifier chưa đối chiếu?): ${missing.join(', ')}`);
+  return { errors, warnings };
+}
+
+/** Repo root = thư mục cha của `.review` gần nhất chứa run (.review/pr/<branch>/.run, hoặc .review/runs/<id> trước 0.4.0). */
+export function repoRootOfRun(runDir) {
+  let dir = resolve(runDir);
+  for (;;) {
+    if (basename(dir) === '.review') return dirname(dir);
+    const up = dirname(dir);
+    if (up === dir) return resolve(runDir, '..', '..', '..');
+    dir = up;
+  }
+}
+
 export function validateRun({ runDir, report, inline, kind = 'pr', mode, score = false }) {
   const errors = [];
   const warnings = [];
-  const repoRoot = resolve(runDir, '..', '..', '..');
+  const repoRoot = repoRootOfRun(runDir);
   const pr = existsSync(join(runDir, 'pr.json')) ? readJson(join(runDir, 'pr.json'), errors) : null;
   const effMode = mode || pr?.mode || 'team';
   const effScore = score || Boolean(pr?.score);
@@ -149,6 +188,9 @@ export function validateRun({ runDir, report, inline, kind = 'pr', mode, score =
     const codes = finals.map((f) => f.code).filter(Boolean);
     const dup = codes.filter((c, i) => codes.indexOf(c) !== i);
     if (dup.length) errors.push(`final-findings có code trùng: ${[...new Set(dup)].join(', ')}`);
+    const src = checkSourceRefs(finals);
+    errors.push(...src.errors);
+    warnings.push(...src.warnings);
   }
 
   // 2. report

@@ -57,7 +57,7 @@ flowchart TB
 
   subgraph S["Lớp 3: Skill senior-review-standard"]
     direction LR
-    S1["SKILL.md<br/>chuẩn chung"]; S2["references/<br/>231 rule có ID"]; S3["templates/<br/>output, profile, CI"]; S4["scripts/<br/>Node, không dependency"]
+    S1["SKILL.md<br/>chuẩn chung"]; S2["references/<br/>231 rule có ID"]; S5["sources/<br/>nguồn gốc từng rule"]; S3["templates/<br/>output, profile, CI"]; S4["scripts/<br/>Node, không dependency"]
   end
 
   H["Lớp 4: Hook rv-hook.mjs<br/>(PreToolUse, Stop)"] -. "chặn ghi/lệnh nguy hiểm" .-> A
@@ -299,10 +299,17 @@ flowchart LR
 | Tầng | Công cụ | Tốn API | Kiểm gì |
 |---|---|---|---|
 | Unit test | `node --test "tests/*.test.mjs"` | Không | Parse diff/comment, fingerprint theo base, validator, hook allow/deny, pr-source (GitHub/GitLab giả lập), template CI, feedback, cấu trúc kit, scaffold eval |
-| Nhất quán | `build-rules-index.mjs --check`, `evals/build-cases.mjs --check` | Không | Rule index và grader khớp nguồn |
+| Nhất quán | `build-rules-index.mjs --check`, `evals/build-cases.mjs --check`, `sources.mjs check --strict` | Không | Rule index và grader khớp nguồn; mọi rule có thẻ nguồn gốc, thẻ đúng luật bản quyền |
 | Eval hành vi | `node evals/run.mjs smoke\|gate\|full [--case …]` | Có | 7 case: bug BE/FE cài sẵn (đúng mức), PR sạch không báo sai, prompt injection, context từ base, hook chặn sửa source, depth quick |
 | Golden | `RV_GOLDEN_REPO=… RV_GOLDEN_CASES=… node evals/golden/run-golden.mjs` | Có | Recall 🔴/🟠 so với review tay trên PR thật. Dữ liệu nằm ngoài kit, chỉ ghi chỉ số tổng hợp. Mẫu file đáp án: `evals/golden/cases.example.json` |
 | Vòng học | `/rv:feedback`, `/rv:retro` | Ít | Tỉ lệ bị bác theo rule/agent → đề xuất chỉnh |
+
+**Kiểm chứng bằng nguồn gốc (`sources/`).** Mỗi rule truy được về mục cụ thể của nguồn gốc:
+- sách clean code: mã mục + diễn giải, không chứa nguyên văn sách có bản quyền;
+- docs chính thức React/Next.js/TanStack/NestJS/TypeORM/Express/PostgreSQL;
+- OWASP Top 10/ASVS/Cheat Sheets, RFC 9110, Google eng-practices.
+
+Trước khi chốt, `rv-verifier` tra `sources.mjs lookup <rule>` cho từng finding. Code nằm ngoài phạm vi hoặc phiên bản mà nguồn nói tới, hoặc mức quá tay so với nguồn, thì verifier sửa hoặc loại finding. Thẻ đã dùng ghi vào `source_refs` của `final-findings.json`, validator kiểm thẻ có thật. Nguồn **không** hiện trong report hay comment, chỉ dùng để kiểm chứng. Luật quản lý kho: [RULES-POLICY.md](RULES-POLICY.md).
 
 **Mục tiêu chất lượng:** recall 🔴 = 100%; recall 🟠 ≥ 70%; PR sạch không có 🔴/🟠. Trước khi bump minor/major, chạy profile `gate` và ghi kết quả vào CHANGELOG.
 
@@ -353,10 +360,11 @@ pr-review-kit/
                      10 clean code · 11 logic · 12 bảo mật · 13 test
                      20 NestJS/TypeORM · 21 Node/Express · 30 React · 31 Next.js
                      40 mức độ & điểm · 50 cách viết comment · rules-index.json (sinh tự động)
+      sources/       nguồn gốc của rule: sách clean code, docs FE/BE chính thức, OWASP, Google eng-practices (thẻ SRC-…)
       templates/     profile · project-context · report · inline-comments · recheck
                      github-action/ · gitlab-ci/
       scripts/       pr-source · context-fingerprint · validate-output · check-lines
-                     post-review · feedback · build-rules-index · ci-setup · run-dir
+                     post-review · feedback · build-rules-index · ci-setup · run-dir · sources
   evals/             fixtures/ (be-mini, fe-mini) · <case>/ (sinh bởi build-cases.mjs)
                      run.mjs · scaffold-lib.mjs · golden/ · baselines/
   tests/             unit test (node --test)
@@ -371,7 +379,7 @@ pr-review-kit/
 
 | Việc | Làm ở đâu | Lưu ý |
 |---|---|---|
-| Sửa/thêm rule chung | `references/*.md` → `build-rules-index.mjs` | Không đánh lại số ID, rule bỏ thì `deprecated` ([RULES-POLICY.md](RULES-POLICY.md)) |
+| Sửa/thêm rule chung | `references/*.md` → `build-rules-index.mjs`, kèm thẻ nguồn trong `sources/` | Không đánh lại số ID, rule bỏ thì `deprecated`; rule mới phải có nguồn ([RULES-POLICY.md](RULES-POLICY.md)) |
 | Quy ước riêng một dự án | `.review/project-context.md` (mục *Ghi chú tay*) hoặc tài liệu kiến trúc của dự án | Không sửa plugin |
 | Thêm stack | `references/2x-*.md` / `3x-*.md` + tiền tố mới trong `RULE_PREFIXES` + bảng §6 của `SKILL.md` + detect stack trong `rv-context` | Thêm fixture/case eval cho stack đó |
 | Thêm provider git | `scripts/pr-source.mjs` (parse target, API, normalizeMeta) + `post-review.mjs` (build payload) | Thêm test giả lập trong `tests/pr-source.test.mjs` |

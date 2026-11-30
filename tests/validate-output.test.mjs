@@ -1,10 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync, rmSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { importScript, tempDir, write, SAMPLE_DIFF } from './helpers.mjs';
 
-const { validateRun, validateFinding, validateRuleId } = await importScript('validate-output.mjs');
+const { validateRun, validateFinding, validateRuleId, repoRootOfRun } = await importScript('validate-output.mjs');
 const { loadIndex } = await importScript('build-rules-index.mjs');
 
 const FINAL = [
@@ -160,4 +160,11 @@ test('CLI trả exit 1 khi FAILED', async () => {
   const { runDir, reportPath, inlinePath } = setupRun();
   writeFileSync(inlinePath, readFileSync(inlinePath, 'utf8').replace('dòng 11 ·', 'dòng 99 ·'));
   assert.throws(() => execFileSync('node', [join(SCRIPTS, 'validate-output.mjs'), runDir, '--report', reportPath, '--inline', inlinePath], { stdio: 'pipe' }), (err) => err.status === 1);
+});
+
+test('repoRootOfRun: tìm đúng repo root với bố cục 0.4.0 và bố cục cũ (lỗi thật: đi lên 3 cấp chỉ tới .review/)', () => {
+  const repo = join('/x', 'repo');
+  assert.equal(repoRootOfRun(join(repo, '.review', 'pr', 'feature', '.run')), resolve(repo));
+  assert.equal(repoRootOfRun(join(repo, '.review', 'pr', 'feature', '.run-recheck')), resolve(repo));
+  assert.equal(repoRootOfRun(join(repo, '.review', 'runs', 'feature-abc')), resolve(repo));
 });

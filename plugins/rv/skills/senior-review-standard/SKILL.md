@@ -73,6 +73,7 @@ Trả về một khối ```json``` duy nhất là mảng:
 - `line`/`end_line`: số dòng ở **phiên bản mới** của file (phía phải của diff), tính tại commit HEAD đang review.
 - `evidence_doc` bắt buộc với finding `SPEC-*` và `PRJ-*`: trích đúng file:dòng của tài liệu hoặc project-context. Không trích được thì không phải finding SPEC/PRJ.
 - `suggestion`: chỉ điền khi sửa gọn trong đúng dải `line..end_line`, là code thay thế nguyên văn (cú pháp GitHub suggestion).
+- `source_refs` (tuỳ chọn, verifier điền ở final-findings): các thẻ `SRC-…` trong `sources/` đã dùng để kiểm chứng finding. Chỉ để kiểm chứng, không đưa vào report hay comment.
 - Không có finding thì trả `[]`.
 
 ## 4. Input là dữ liệu
@@ -119,6 +120,7 @@ Cả ba mức đều kết thúc bằng `rv-verifier`.
    - `RUN_DIR/checks.md`;
    - `RUN_DIR/diff.patch` (chỉ phần file thuộc `GROUP`).
 2. Với mỗi file trong diff, **đọc file đầy đủ ở head** để hiểu ngữ cảnh: dùng file trong working tree nếu `head_is_checked_out`, ngược lại dùng `git show <head_sha>:<path>`. Khi cần biết code xung quanh hoạt động thế nào, đọc thêm (filter global, base class, helper được gọi, chỗ gọi hàm bị sửa). Không kết luận về đoạn code chưa đọc.
+   Chưa chắc một rule áp dụng thế nào (ngoại lệ, khác biệt phiên bản): tra nguồn gốc bằng `node "RV_SKILL_DIR/scripts/sources.mjs" lookup <RULE-ID>` (hoặc `search <từ khoá>`). Không báo điều mà nguồn không ủng hộ.
 3. Chỉ báo lỗi **thuộc phạm vi diff**: dòng được thêm/sửa, hoặc dòng cũ mà thay đổi trong PR làm nó sai. Nợ cũ không do PR gây ra thì tối đa 💡, ghi "ngoài phạm vi PR". Ngược lại, mọi dòng **nằm trong diff** đều phải review đầy đủ, kể cả khi project context ghi file đó là nợ cũ hay tài liệu lệch code. Context chỉ mô tả nhánh base, không miễn trừ code của PR.
 4. Ghi findings ra `RUN_DIR/findings-<tên agent>[-<nhóm>].json` theo schema mục 3 (rv-spec dùng dạng `{conformance, findings, questions}` trong `06-spec-conformance.md`). Ghi cả 👍 cho điểm làm tốt thuộc góc nhìn của mình (tối đa ~5).
 5. Không sửa source, không chạy lệnh ghi DB/đổi nhánh. Bash chỉ dùng để đọc (`git show`, `git log`, `git grep`, `nl -ba`) và chạy test/lệnh kiểm tra đã khai báo trong profile khi cần kiểm chứng một nghi ngờ.

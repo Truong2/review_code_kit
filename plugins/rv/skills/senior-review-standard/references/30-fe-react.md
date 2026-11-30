@@ -9,14 +9,14 @@ Kiến trúc FE thường chia: page (compose) → feature module (component, ho
 | RE-1 | Page/route entry chỉ compose layout + hook, không chứa mapping API, business flow dài, hay JSX hàng trăm dòng | 🟡–🟠 |
 | RE-2 | Component trình bày không gọi API, không chuẩn hoá lỗi; nhận props, phát event | 🟡 |
 | RE-3 | Gọi API chỉ qua tầng service/api client của dự án (interceptor refresh token, chuẩn hoá lỗi), không `fetch`/`axios` trực tiếp trong component | 🟠 |
-| RE-4 | Dùng component/hook/util dùng chung có sẵn (Table, Modal, Form field, toast, `usePermission`…) thay vì tự viết hoặc import thẳng thư viện UI khi dự án đã bọc | 🟠 nếu lệch hành vi chuẩn |
+| RE-4 | Dùng component/hook/util dùng chung có sẵn (Table, Modal, Form field, toast, `usePermission`…) thay vì tự viết hoặc import thẳng thư viện UI khi dự án đã bọc. Quy ước dự án: phải chỉ ra bản bọc có sẵn trong project context hoặc code trước khi chốt | 🟠 nếu lệch hành vi chuẩn |
 | RE-5 | Component trên ~250 dòng hoặc nhiều trách nhiệm (form + table + modal + fetch): tách | 🟡 |
 
 ## Hooks
 
 | ID | Quy tắc | Kịch bản lỗi | Mức |
 |---|---|---|---|
-| RE-6 | Rules of Hooks: không gọi hook trong điều kiện/vòng lặp/sau early return | Crash "Rendered more hooks than during the previous render" | 🔴 |
+| RE-6 | Rules of Hooks: không gọi hook trong điều kiện/vòng lặp/sau early return. API `use` (React 19) không phải Hook, gọi có điều kiện được | Crash "Rendered more hooks than during the previous render" | 🔴 |
 | RE-7 | Dependency array đầy đủ và đúng; không tắt `react-hooks/exhaustive-deps` để né | Stale closure: handler dùng giá trị cũ; effect không chạy lại khi id đổi | 🟠 |
 | RE-8 | Effect có subscription/timer/listener/request phải cleanup (`return () => …`, `AbortController`) | Rò rỉ bộ nhớ; set state sau unmount; response cũ ghi đè response mới (race khi đổi filter nhanh) | 🟠 |
 | RE-9 | **Không dùng effect để tính dữ liệu dẫn xuất** (`useEffect(() => setFull(first + last))`): tính trực tiếp khi render hoặc `useMemo` | Render thừa, state lệch 1 nhịp | 🟡 |
@@ -31,7 +31,7 @@ Kiến trúc FE thường chia: page (compose) → feature module (component, ho
 | RE-13 | **Không copy server state** (dữ liệu react-query/SWR) vào store/`useState` rồi tự đồng bộ | 🟠 |
 | RE-14 | Không lưu state dư thừa có thể tính ra từ state/props khác | 🟡 |
 | RE-15 | Không mutate state (`arr.push`, `obj.x = …` rồi `setState(obj)`) | 🟠 (UI không cập nhật) |
-| RE-16 | Store (zustand…): selector chọn đúng phần cần; selector trả object dùng `useShallow`/so sánh nông | 🟡 (re-render toàn app) |
+| RE-16 | Store (zustand…): selector chọn đúng phần cần; selector trả object/array mới phải dùng `useShallow`/so sánh nông | 🟠 với Zustand v5 (có thể vòng cập nhật vô hạn "Maximum update depth exceeded"), 🟡 với v4 (re-render thừa) |
 | RE-17 | State đồng bộ với URL (filter, page, tab) đặt trong query string nếu dự án quy định, để reload/share link giữ nguyên | 🟡 |
 
 ## Server state (react-query)
@@ -49,9 +49,9 @@ Kiến trúc FE thường chia: page (compose) → feature module (component, ho
 | ID | Quy tắc | Mức |
 |---|---|---|
 | RE-23 | Validation theo schema dùng chung của dự án (zod + resolver), khớp ràng buộc BE/SRS (độ dài, format, bắt buộc) | 🟠 |
-| RE-24 | Submit: disable/loading khi đang gửi (chống double submit), reset/đóng modal đúng lúc, giữ dữ liệu khi lỗi | 🟠 |
+| RE-24 | Submit: disable/loading khi đang gửi (chống double submit; RHF `isSubmitting` chỉ đúng khi `onSubmit` trả/await Promise), reset/đóng modal đúng lúc (RHF: không `reset` trong `onSubmit`, reset khi `isSubmitSuccessful`), giữ dữ liệu khi lỗi | 🟠 |
 | RE-25 | Giá trị gửi API chuẩn hoá (trim, chuỗi rỗng → `undefined`/`null` theo contract, số là number, ngày đúng format/timezone) | 🟠 |
-| RE-26 | Form sửa: `defaultValues`/`reset` khi dữ liệu detail về; không khởi tạo form từ dữ liệu chưa tải xong | 🟠 |
+| RE-26 | Form sửa: `reset` khi dữ liệu detail về, hoặc prop `values` (RHF ≥ 7.41, tự cập nhật); không khởi tạo `defaultValues` từ dữ liệu chưa tải xong (chỉ đọc một lần) | 🟠 |
 
 ## Render và hiệu năng
 
@@ -67,8 +67,8 @@ Kiến trúc FE thường chia: page (compose) → feature module (component, ho
 | ID | Quy tắc | Mức |
 |---|---|---|
 | RE-31 | Đủ 4 trạng thái: loading, empty, error, success; error có hành động thử lại khi hợp lý | 🟠 nếu SRS yêu cầu, 🟡 còn lại |
-| RE-32 | Hành động phá huỷ (xoá, khoá) có xác nhận theo pattern dự án | 🟠 |
-| RE-33 | Phần tử tương tác dùng `button`/`a` thật, có label (input có `label`, icon button có `aria-label`); không `div onClick` | 🟡 |
+| RE-32 | Hành động phá huỷ (xoá, khoá) có xác nhận theo pattern dự án, hoặc có undo/khôi phục (WCAG 3.3.4 chấp nhận một trong hai) | 🟠 |
+| RE-33 | Phần tử tương tác dùng `button`/`a` thật, có label (input có `label`, icon button có `aria-label`); không `div onClick` | 🟠 khi không dùng được bằng bàn phím hoặc không có tên truy cập (WCAG 2.1.1, 4.1.2 mức A); 🟡 khi chỉ chọn sai thẻ nhưng đã đủ role/tabIndex/phím |
 | RE-34 | Chuỗi hiển thị qua i18n nếu dự án có i18n; key đặt theo quy ước; đủ mọi ngôn ngữ đang hỗ trợ | 🟡 |
 | RE-35 | Ẩn/hiện theo quyền qua hook/component quyền của dự án; route cần quyền có guard | 🟠 |
 
@@ -86,5 +86,5 @@ Xem SEC-17 (XSS), SEC-16 (secret trong `VITE_*`/`NEXT_PUBLIC_*`), SEC-18 (lưu t
 - React Hook Form + resolvers — https://react-hook-form.com/docs/useform
 - WAI-ARIA Authoring Practices (RE-33) — https://www.w3.org/WAI/ARIA/apg/
 - **Phiên bản:**
-  - RE-28: dự án bật **React Compiler** (React 19) thì `useMemo`/`useCallback` thủ công càng ít cần; đừng đòi thêm memo.
-  - RE-18..22: viết cho TanStack Query v5 (`isPending`, object syntax). Với v4 thì `isLoading` tương đương.
+  - RE-28: dự án bật **React Compiler** (stable, React 17/18/19) thì `useMemo`/`useCallback` thủ công càng ít cần: không đòi thêm memo, và **không đòi xoá** memo có sẵn (docs khuyên giữ hoặc test kỹ). `useMemo` vẫn là escape hatch cho dependency của Effect.
+  - RE-18..22: viết cho TanStack Query v5 (`isPending`, object syntax). Với v4 thì `isLoading` tương đương. v5 **vẫn có** `isLoading` (= `isPending && isFetching`), không báo lỗi khi dùng; query `enabled: false`/chưa có id ở `pending` ngay từ đầu nên spinner theo `isPending` quay mãi, dùng `isLoading`.

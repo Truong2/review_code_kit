@@ -7,8 +7,9 @@ Bắt đầu từ mức mặc định của rule, rồi điều chỉnh:
 **Nâng một mức** khi:
 - ảnh hưởng dữ liệu đã lưu (mất, hỏng, lệch), tiền, quyền truy cập;
 - lỗi nằm trên đường chính (luồng mà mọi user đều đi qua);
-- lỗi **lặp lại** sau khi đã được góp ý ở vòng trước (ghi rõ "lặp lại");
 - lỗi lan sang nhiều module trong PR.
+
+Lỗi **lặp lại** sau khi đã được góp ý ở vòng trước: ghi nhãn "lặp lại" và nhắc trong phần mentoring/điểm (mode intern), nhưng **không** tự nâng mức. Mức phản ánh tác động; chỉ nâng khi việc lặp lại làm tác động lớn thật (lan sang nhiều endpoint). Không đẩy 🟡/💡 lên 🟠 chỉ vì lặp lại (theo Google eng-practices: mức độ dựa trên tác động, không chặn merge vì chuyện quy trình).
 
 **Hạ một mức** khi:
 - cần điều kiện hiếm và khó tạo (ví dụ chỉ khi admin tự thao tác sai);

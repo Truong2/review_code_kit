@@ -14,7 +14,7 @@
 
 | ID | Quy tắc | Kịch bản lỗi | Mức |
 |---|---|---|---|
-| EXP-4 | Handler async: lỗi phải tới error middleware. Express 4: bọc `asyncHandler` hoặc `try/catch → next(err)`; Express 5/Fastify tự bắt promise reject | Express 4 + `async (req,res)` ném lỗi → request treo, unhandled rejection | 🔴 |
+| EXP-4 | Handler async: lỗi phải tới error middleware. Express 4: bọc `asyncHandler` hoặc `try/catch → next(err)`; Express 5/Fastify tự bắt promise reject | Express 4 + `async (req,res)` ném lỗi → unhandled rejection → process crash, cắt mọi request đang chạy (Node ≥ 15), hoặc request treo (Node cũ / `--unhandled-rejections=warn`) | 🔴 |
 | EXP-5 | Một error middleware cuối chuỗi, chuẩn hoá envelope + mã lỗi; không gửi stack ra client ở production | Lộ stack | 🟠 |
 | EXP-6 | Không gửi response 2 lần (`res.json` rồi tiếp tục chạy và `next()`/`res.send`); `return res.json(...)` | `ERR_HTTP_HEADERS_SENT` | 🟠 |
 | EXP-7 | Không chặn event loop: `fs.*Sync`, `bcrypt.hashSync`, `crypto.pbkdf2Sync` trong handler | Throughput sụp dưới tải | 🟠 |
@@ -25,8 +25,8 @@
 | ID | Quy tắc | Mức |
 |---|---|---|
 | EXP-9 | Validate body/query/params bằng schema (zod/joi/ajv/Fastify schema) trước khi vào service; strip field lạ | 🟠 |
-| EXP-10 | `req.query` mọi giá trị là chuỗi hoặc mảng (`?id=1&id=2`): ép kiểu và kiểm kiểu sau khi parse | 🟠 |
-| EXP-11 | Giới hạn kích thước body (`express.json({ limit })`), upload (multer limits) | 🟡 |
+| EXP-10 | `req.query` có thể là chuỗi, mảng (`?id=1&id=2`) hoặc **object lồng** (`?id[$gt]=`, parser `extended` mặc định của Express 4; Express 5 mặc định `simple`): ép kiểu và kiểm kiểu sau khi parse | 🟠 |
+| EXP-11 | Giới hạn kích thước body và upload: `express.json()`/`urlencoded()` mặc định đã 100kb, nên chỉ báo khi nâng limit quá lớn, dùng parser không giới hạn, hoặc multer không có `limits` | 🟡 |
 
 ## Bảo mật
 
@@ -42,8 +42,8 @@
 |---|---|---|
 | EXP-15 | ORM/driver dùng tham số (`$1`, `?`, tagged template của driver), không nối chuỗi | 🔴 |
 | EXP-16 | Transaction với client lấy từ pool: luôn `release()` trong `finally` | 🔴 |
-| EXP-17 | Prisma: không trả object có `password` (dùng `select`/`omit`); `$transaction` cho ghi nhiều bảng | 🟠 |
-| EXP-18 | Mongoose: `lean()` cho read-only, index cho field lọc, không nhận operator từ input (`{ $gt: '' }` injection) | 🔴 với injection |
+| EXP-17 | Prisma: không trả object có `password` (dùng `select`/`omit`); `$transaction` (Prisma ≤ 7) hoặc `db.transaction` (Prisma 8) cho ghi nhiều bảng; nested write (`create` kèm quan hệ) vốn đã atomic | 🟠 |
+| EXP-18 | Mongoose: `lean()` cho read-only (trừ khi cần getter/virtual/transform/`save()`), index cho field lọc, không nhận operator từ input (`{ $gt: '' }` injection; có thể bật `sanitizeFilter: true`, mặc định tắt) | 🔴 với injection, 🟡 với thiếu `lean` |
 
 ## Nguồn và phiên bản
 

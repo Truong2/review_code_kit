@@ -12,6 +12,16 @@ Report đã gửi cho người khác trích ID rule (`NEST-7`, `CC-13`, `PRJ-4`�
 
 Sau mỗi lần sửa `references/`: chạy `node plugins/rv/skills/senior-review-standard/scripts/build-rules-index.mjs` và commit `rules-index.json`. CI chạy `--check`.
 
+## Nguồn gốc của rule (`sources/`)
+
+1. **Mọi rule phải có ít nhất một thẻ nguồn** (`SRC-…`) trong `skills/senior-review-standard/sources/`. CI chạy `node scripts/sources.mjs check --strict`. Thêm rule mới thì thêm hoặc mở rộng thẻ nguồn trong cùng PR.
+2. Thẻ nguồn ghi **điều nguồn thật sự nói**, có URL/anchor hoặc chương/mục chính xác. Rule rộng hơn nguồn thì ghi rõ "kit suy ra từ…".
+3. **Bản quyền:**
+   - Sách có bản quyền chỉ ghi mã mục + diễn giải, không trích, không dùng bản lậu.
+   - Nguồn license mở trích ≤ 25 từ, ghi license ở đầu file.
+4. ID thẻ theo cùng luật với ID rule: không đánh lại số, không tái dùng; thẻ bỏ thì ghi `(deprecated)`.
+5. Nguồn ra phiên bản mới làm đổi hành vi (Next.js đổi mặc định cache, TanStack đổi API…): cập nhật *Phạm vi/phiên bản* của thẻ và *Đọc ngày*. Nếu rule đổi nghĩa thì sửa rule theo luật bump ở dưới.
+
 ## Phiên bản (semver, ở `plugin.json` và `marketplace.json`)
 
 | Loại thay đổi | Bump |

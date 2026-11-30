@@ -11,6 +11,47 @@
 - Hook chặt hơn: chỉ cho ghi trong `.review/` (không còn ngoại lệ `review-*.md` ở root).
 - Artifact CI lưu `.review/pr/` (GitHub thêm `include-hidden-files`, vì `upload-artifact` v4 bỏ qua thư mục ẩn).
 
+**Nguồn gốc cho từng rule (`sources/`)**
+- Kho thẻ nguồn `SRC-…`: 43 nguồn, 491 thẻ, phủ 231/231 rule, đọc trực tiếp từ nguồn gốc ngày 2026-11-27:
+  - sách clean code: *Clean Code*, *Refactoring*, chỉ mã mục + diễn giải;
+  - bản mở: clean-code-javascript, clean-code-typescript, Google TS Style Guide, *Software Engineering at Google*;
+  - MDN, Node.js, PostgreSQL;
+  - docs React/Next.js/TanStack/RHF/WAI-ARIA/Zustand/Zod/Vite;
+  - docs NestJS/TypeORM/class-validator/Express/Node best practices/Redis/node-postgres/Prisma/Mongoose;
+  - OWASP Top 10/API Top 10/ASVS/Cheat Sheets, CWE, RFC 9110, OpenAPI, Google eng-practices.
+- Bản quyền: sách và nguồn có license NC/ND chỉ diễn giải, không trích; `check` chặn tự động. Không dùng bản PDF lậu.
+- `scripts/sources.mjs` (`lookup`, `search`, `get`, `check --strict`). CI bắt buộc mọi rule có nguồn.
+- `rv-verifier` đối chiếu nguồn của rule trước khi chốt từng finding, ghi `source_refs` (không hiện trong report/comment). Validator kiểm thẻ có thật và cảnh báo khi rule có nguồn mà finding không ghi.
+- Rule sửa theo nguồn (giữ nguyên ID):
+  - CC-5, 9, 16, 18, 19, 21, 22, 23, 26, 29, 30: thêm ngoại lệ nguồn nêu, bỏ yêu cầu không có cơ sở (TODO phải có ticket, cấm `console.log` nói chung, ngưỡng 6 inject là heuristic);
+  - LG-1, 5, 7, 9, 10, 12, 13, 16, 29: `Promise.all` không huỷ thao tác còn lại; Node ≥ 15 sập process khi unhandled rejection; `parseInt` thiếu radix chỉ là style; `FOR UPDATE` không chặn check-then-act; lock PostgreSQL khác lock phân tán; LG-9 hạ còn 🟡 khi chỉ chậm;
+  - TST-5, 7, 9, 11: ngoại lệ kiểm tương tác, `getByTestId`, `.only`, `--passWithNoTests`;
+  - SEC-5, 6, 7, 8, 11, 15, 22, SPEC-2, LG-15:
+    - CORS `*` kèm credentials bị trình duyệt tự chặn; nguy hiểm thật là phản chiếu `Origin`;
+    - ReDoS là DoS (Major), không ngang `eval`;
+    - `LIKE` không escape với tham số đã bind không phải SQLi;
+    - thu hồi phiên không cần khi token ngắn hạn hoặc quyền đọc lại mỗi request;
+    - POST không bắt buộc idempotent theo RFC 9110;
+  - RE-4, 6, 16, 24, 26, 32, 33 và NX-3, 5, 7, 8, 14, 18, 19 (kèm ghi chú phiên bản RE-18..22, RE-28, NX-6):
+    - Next 16: `proxy.ts`, Cache Components/`'use cache'`, `revalidateTag(tag, profile)`/`updateTag`;
+    - `Date` và Server Function serialize được qua RSC; layout và page render song song;
+    - `use` không phải Hook;
+    - Zustand v5 selector thiếu `useShallow` có thể lặp vô hạn (🟠);
+    - RHF `values`; WCAG 3.3.4 chấp nhận undo;
+    - phần tử không dùng được bằng bàn phím là 🟠;
+    - React Compiler: không đòi xoá memo có sẵn;
+  - NEST-14, 16, 18, 25, 26, 29, 31, 33, 35, 39, 40, 44, 47, 48 và EXP-4, 10, 11, 17, 18:
+    - kiểm drift bằng `migration:generate --check`, **không** `--dryrun` (exit 1 khi không có thay đổi);
+    - TypeORM 0.3 bỏ qua `undefined`/`null` trong `where` (lộ dữ liệu khi thiếu user);
+    - QueryBuilder trên entity cũng lọc xoá mềm;
+    - outbox cho sự kiện không được mất;
+    - Express 4 parser `extended` cho object lồng, `express.json` mặc định 100kb;
+    - ghi chú NestJS 12, TypeORM 1.x, Prisma 8;
+  - `40-severity-scoring`: lỗi lặp lại ghi nhãn, không tự nâng mức;
+  - `50-comment-writing`: khen ngắn khi thấy điều tốt; phải hỏi mới hiểu thì đề nghị làm code tự rõ (theo Google eng-practices).
+
+**Sửa lỗi:** `validate-output.mjs` tìm sai repo root với bố cục `.review/pr/<branch>/.run`: đi lên 3 cấp chỉ tới `.review/`, nên không đọc được `PRJ-x` và profile.
+
 **Nâng cấp từ 0.3.0:** xoá tay các file `review-*.md` ở root và thư mục `.review/runs/` nếu còn; thêm `pr/` và `.base/` vào `.review/.gitignore` (lần chạy đầu tiên tự thêm).
 
 ## 0.3.0 (2026-11-27)

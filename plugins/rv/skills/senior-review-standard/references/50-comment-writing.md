@@ -27,14 +27,14 @@ Ví dụ xấu:
 |---|---|---|
 | Độ dài | 1–3 câu + suggestion | 3–6 câu, giải thích *vì sao* |
 | Ngôi | Trung tính ("Thiếu…", "Nên…") | "Bạn" thân thiện, không phán xét |
-| Khen 👍 | Chỉ khi thật sự nổi bật | Luôn có, cụ thể vì sao tốt, để người viết biết giữ cách làm đó |
+| Khen 👍 | Ngắn, khi thấy điều tốt cụ thể (một dòng, nêu vì sao) | Luôn có, cụ thể vì sao tốt, để người viết biết giữ cách làm đó |
 | Câu hỏi | Khi thật sự không chắc ý định | Câu hỏi gợi mở ở mục cuối report |
 | Lỗi lặp lại | "Lặp lại lỗi C12 vòng trước" | Nhắc lại vòng trước + chỉ chỗ khác cùng lỗi để tự rà |
 
 **Luôn:**
 - nói về code, không nói về người ("Đoạn này nuốt lỗi", không nói "Bạn hay nuốt lỗi");
 - phân biệt rõ bắt buộc với gợi ý bằng icon mức độ;
-- khi không chắc, hỏi thay vì khẳng định ("Có trường hợp `departmentId` là chuỗi rỗng không? Nếu có thì…").
+- khi không chắc, hỏi thay vì khẳng định ("Có trường hợp `departmentId` là chuỗi rỗng không? Nếu có thì…"). Nếu phải hỏi mới hiểu được code, đề nghị làm code tự rõ (đổi tên, tách hàm, comment trong code) thay vì chỉ chờ giải thích trong thread: người đọc sau không thấy thread.
 
 ## Khối suggestion của GitHub
 
