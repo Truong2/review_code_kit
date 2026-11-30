@@ -33,17 +33,9 @@ node "${CLAUDE_PLUGIN_ROOT}/skills/senior-review-standard/scripts/context-finger
    - ≤ 300 dòng.
 
    Thiếu thì gửi lại `rv-architect` để sửa (tối đa 2 lần).
-4. **Kết nối PR/MR.** Chạy:
-
-```bash
-node "${CLAUDE_PLUGIN_ROOT}/skills/senior-review-standard/scripts/pr-source.mjs" resolve "#1" --repo "<REPO_ROOT>"
-```
-
-   Lệnh này để biết provider và host theo remote. Lỗi 404 hoặc không có PR #1 không sao, chỉ cần `provider`, `host`, `api_error`.
-   - Host không phải `github.com` mà provider nhận sai: ghi `provider` (và `api_url` nếu API ở địa chỉ khác) vào profile.
-   - `api_error` báo thiếu token: hướng dẫn tạo token và đặt biến môi trường. **Không** hỏi người dùng dán token vào chat, không ghi token vào file nào.
-     - GitLab: Personal Access Token (User Settings → Access Tokens), scope `read_api` để review, `api` để đăng comment; đặt biến `GITLAB_TOKEN`.
-     - GitHub: fine-grained token (Pull requests: Read and write); đặt biến `GITHUB_TOKEN`.
+4. **Kết nối GitHub/GitLab**: làm đúng bước 1–2 của `/rv:connect` (`connect.mjs status`).
+   - Chưa kết nối được thì đưa cách kết nối, nhưng **không** dừng init: context vẫn sinh được, chỉ chưa đọc được metadata PR/MR và chưa đăng được.
+   - Provider nhận sai thì ghi `provider` vào profile, kèm `api_url` nếu API ở địa chỉ khác.
 5. `--ci`: cài "công tắc" review trên từng PR/MR, chọn theo provider.
    - GitHub: copy `${CLAUDE_PLUGIN_ROOT}/skills/senior-review-standard/templates/github-action/rv-review.yml` vào `REPO_ROOT/.github/workflows/rv-review.yml`.
    - GitLab: copy `${CLAUDE_PLUGIN_ROOT}/skills/senior-review-standard/templates/gitlab-ci/rv-review.gitlab-ci.yml` vào `REPO_ROOT/.gitlab/rv-review.gitlab-ci.yml`. **Không** sửa `.gitlab-ci.yml` của dự án: nhắc người dùng tự thêm `include: { local: '.gitlab/rv-review.gitlab-ci.yml' }`. Nếu `.gitlab-ci.yml` có `workflow: rules`, kiểm xem đã cho phép `merge_request_event` chưa và nhắc nếu chưa.
@@ -61,7 +53,7 @@ node "${CLAUDE_PLUGIN_ROOT}/skills/senior-review-standard/scripts/ci-setup.mjs" 
 6. Trả lời người dùng ngắn gọn:
    - file đã tạo;
    - base dùng làm chuẩn;
-   - provider/host và tình trạng token;
+   - provider/host và tình trạng kết nối (tài khoản, đọc/đăng được không);
    - tóm tắt 3–5 dòng về kiến trúc agent đã hiểu;
    - số `PRJ-x`, số tài liệu trong Spec index;
    - tài liệu lệch code;

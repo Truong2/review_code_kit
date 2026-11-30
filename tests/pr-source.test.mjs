@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { importScript, tempDir, write, git, SAMPLE_DIFF } from './helpers.mjs';
 
 const src = await importScript('pr-source.mjs');
+const { forgetCredentials } = await importScript('auth.mjs');
 const post = await importScript('post-review.mjs');
 
 test('parseTarget: link GitHub, link GitLab tự host (group lồng), !iid, #n, gh:/gl:', () => {
@@ -75,6 +76,7 @@ const fakeGitlab = (head) => async (url, init) => {
 test('fetch MR GitLab có token: lấy base từ API, ghi refs/rv/mr-3, tính merge-base', async () => {
   const { local, head } = setupGitlab();
   process.env.GITLAB_TOKEN = 'tok';
+  forgetCredentials();
   try {
     const r = await src.fetchTarget(local, '!3', { fetchImpl: fakeGitlab(head) });
     assert.equal(r.provider, 'gitlab');
@@ -95,12 +97,13 @@ test('fetch MR không có token: vẫn lấy code qua git, base từ profile, c�
   delete process.env.GITLAB_TOKEN;
   delete process.env.RV_GITLAB_TOKEN;
   delete process.env.CI_JOB_TOKEN;
+  forgetCredentials();
   write(local, '.review/profile.md', '---\nbase_branch: intern/khai\n---\n');
-  const r = await src.fetchTarget(local, '!3');
+  const r = await src.fetchTarget(local, '!3', { env: { RV_GIT_CREDENTIAL: 'off' }, run: () => null });
   assert.equal(r.api_ok, false);
   assert.equal(r.head_sha, head);
   assert.equal(r.base_branch, 'intern/khai');
-  assert.ok(r.warnings.some((w) => w.includes('GITLAB_TOKEN')));
+  assert.ok(r.warnings.some((w) => w.includes('rv:connect')), 'chỉ cách kết nối');
 });
 
 test('link MR của repo khác với remote local: resolve được metadata, fetch code thì báo cần clone', async () => {

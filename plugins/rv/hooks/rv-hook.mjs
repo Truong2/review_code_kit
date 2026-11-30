@@ -29,6 +29,9 @@ export const DANGEROUS_SHELL = [
   [/\b(npm|pnpm|yarn|bun)\s+(install|i|add|remove|rm|update|up|upgrade|uninstall)\b/, 'cài/gỡ dependency'],
   [/\bgh\s+pr\s+(merge|close|reopen|ready|edit|checkout)\b/, 'thao tác làm đổi trạng thái PR'],
   [/\bgh\s+pr\s+review\b[^\n]*(--approve|--request-changes|\s-a\b|\s-r\b)/, 'approve/request changes thay người review'],
+  // Token chỉ được script của kit đọc trong bộ nhớ; agent không được tự in credential (chống prompt injection lấy token).
+  [/\bgit\s+(-C\s+\S+\s+)?credential(-manager)?\b|\bgh\s+auth\s+token\b|\bglab\s+(auth\s+status\b[^\n]*--show-token|config\s+get\s+token)\b/, 'đọc credential/token'],
+  [/\bconnect\.mjs\s+(login|logout)\b/, 'đăng nhập/đăng xuất phải do người dùng tự chạy trong terminal'],
 ];
 
 function level() {

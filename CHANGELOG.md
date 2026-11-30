@@ -1,5 +1,30 @@
 # Changelog
 
+## 0.5.0 (2026-11-30)
+
+**Kết nối GitHub/GitLab bằng một lệnh: `/rv:connect`**
+- Provider và host lấy từ git remote, không cần cấu hình.
+- Đăng nhập tìm theo thứ tự (`scripts/auth.mjs`):
+  1. biến môi trường;
+  2. token kit đã lưu;
+  3. `gh`/`glab`;
+  4. **đăng nhập git của người dùng** cho đúng host (Git Credential Manager, Keychain…).
+- Nguồn bị 401 thì thử nguồn kế tiếp. Đã clone/push repo qua HTTPS thì thường kết nối được ngay, không phải tạo token hay đặt biến môi trường.
+- `connect.mjs status` báo tài khoản, quyền đọc PR/MR, quyền đăng comment (đọc scope qua `/personal_access_tokens/self`, `/oauth/token/info`, header `x-oauth-scopes`).
+- Chưa có đăng nhập dùng được: `connect.mjs login`, người dùng tự chạy trong terminal:
+  - mở trang tạo token đã điền sẵn tên `rv-review` và quyền (GitLab `api`, GitHub `repo`);
+  - nhận token ẩn và kiểm quyền;
+  - lưu vào kho credential của git dưới host giả `<host>.rv-review.invalid`, để không làm GCM hỏi chọn tài khoản khi `git pull`.
+- `/rv:init`, `/rv:pr`, `/rv:post` dùng chung bước kết nối này thay cho hướng dẫn tạo token và đặt biến môi trường.
+- GitLab: token từ đăng nhập git/`glab` gửi `Authorization: Bearer` (chạy cả với OAuth token). PAT trong biến môi trường vẫn gửi `PRIVATE-TOKEN`.
+
+**An toàn**
+- Đăng nhập git chỉ được gửi tới đúng host đã lưu nó; `api_url` trỏ host khác thì bỏ qua. `RV_GIT_CREDENTIAL=off` để tắt.
+- Gọi `git credential` với `GCM_INTERACTIVE=never`, `GIT_TERMINAL_PROMPT=0`: không bao giờ bật cửa sổ đăng nhập.
+- Token chỉ nằm trong bộ nhớ, không in, không ghi file. Hook chặn agent tự chạy `git credential`, `gh auth token`, `glab config get token`, `connect.mjs login/logout`, để nội dung PR không dụ được agent đọc token.
+
+**Cài đặt:** kit cài thẳng từ marketplace GitHub (`/plugin marketplace add Truong2/review_code_kit`), có `--scope project` để cả team được nhắc cài. Template CI mặc định `RV_KIT_REPO` trỏ repo kit.
+
 ## 0.4.0 (2026-11-27)
 
 **Gọn trong repo dự án: kit chỉ ghi vào `.review/`**

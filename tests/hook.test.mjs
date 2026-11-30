@@ -47,6 +47,11 @@ test('lệnh shell nguy hiểm bị chặn, lệnh đọc được phép', () =>
     'gh pr merge 12',
     'gh pr review 12 --approve',
     'git worktree add ../elsewhere HEAD',
+    'printf "protocol=https\\nhost=x\\n\\n" | git credential fill',
+    'git credential-manager get',
+    'gh auth token',
+    'glab config get token --host x',
+    'node scripts/connect.mjs login --repo .',
   ];
   for (const c of blocked) assert.ok(dangerousShell(c), `phải chặn: ${c}`);
   const allowed = [
@@ -60,6 +65,7 @@ test('lệnh shell nguy hiểm bị chặn, lệnh đọc được phép', () =>
     'pnpm exec jest --runInBand',
     'gh pr view 12 --json number',
     'node scripts/validate-output.mjs x',
+    'node scripts/connect.mjs status --repo .',
   ];
   for (const c of allowed) assert.equal(dangerousShell(c), null, `không được chặn: ${c}`);
 });

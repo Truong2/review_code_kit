@@ -11,9 +11,8 @@
 //   #<n> | <n>                                               PR/MR của remote, provider tự nhận theo host
 //   gh:<n> | gl:<n>                                          ép provider
 //
-// Metadata (tiêu đề, mô tả, tác giả, base, head sha, draft, fork, diff_refs) lấy qua REST API khi có token:
-//   GitHub: GITHUB_TOKEN | GH_TOKEN (hoặc `gh auth token` nếu có gh)
-//   GitLab: GITLAB_TOKEN | RV_GITLAB_TOKEN | CI_JOB_TOKEN (trong GitLab CI)
+// Metadata (tiêu đề, mô tả, tác giả, base, head sha, draft, fork, diff_refs) lấy qua REST API, đăng nhập tìm theo auth.mjs:
+//   biến môi trường → token đã lưu bằng /rv:connect → gh/glab → đăng nhập git của người dùng cho host đó.
 // Không có token: vẫn fetch được code của PR/MR qua git remote (nếu remote có quyền), base lấy từ profile.
 // fetch ghi ref local `refs/rv/pr-<n>` (GitHub) hoặc `refs/rv/mr-<iid>` (GitLab) và in JSON cho rv-context.
 // Script không bao giờ in token.
@@ -21,6 +20,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { credentialCandidates, rememberCredential, rememberedCredential } from './auth.mjs';
 
 const GITHUB_HOSTS = new Set(['github.com', ...String(process.env.RV_GITHUB_HOSTS || '').split(',').filter(Boolean)]);
 
@@ -97,38 +97,40 @@ function readProfile(repo) {
   return { base_branch: get('base_branch'), provider: get('provider'), api_url: get('api_url') };
 }
 
-function tokenFor(provider) {
-  if (provider === 'github') {
-    if (process.env.GITHUB_TOKEN || process.env.GH_TOKEN) return { header: 'Authorization', value: `Bearer ${process.env.GITHUB_TOKEN || process.env.GH_TOKEN}` };
-    try {
-      const t = execFileSync('gh', ['auth', 'token'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
-      if (t) return { header: 'Authorization', value: `Bearer ${t}` };
-    } catch {
-      /* không có gh */
-    }
-    return null;
-  }
-  const t = process.env.GITLAB_TOKEN || process.env.RV_GITLAB_TOKEN;
-  if (t) return { header: 'PRIVATE-TOKEN', value: t };
-  if (process.env.CI_JOB_TOKEN) return { header: 'JOB-TOKEN', value: process.env.CI_JOB_TOKEN };
-  return null;
-}
-
 export function apiBase(provider, host, override) {
   if (override) return override.replace(/\/$/, '');
   if (provider === 'github') return host === 'github.com' ? 'https://api.github.com' : `https://${host}/api/v3`;
   return `https://${host}/api/v4`;
 }
 
-export async function apiRequest(ctx, method, path, body, { fetchImpl = globalThis.fetch } = {}) {
-  const token = tokenFor(ctx.provider);
-  if (!token) throw Object.assign(new Error(`Chưa có token ${ctx.provider === 'github' ? 'GITHUB_TOKEN' : 'GITLAB_TOKEN'}`), { code: 'NO_TOKEN' });
-  const headers = { [token.header]: token.value, Accept: ctx.provider === 'github' ? 'application/vnd.github+json' : 'application/json' };
-  if (body !== undefined) headers['Content-Type'] = 'application/json';
-  const res = await fetchImpl(`${ctx.api}${path}`, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
-  const text = await res.text();
-  if (!res.ok) throw Object.assign(new Error(`${method} ${path} → HTTP ${res.status}: ${text.slice(0, 300)}`), { status: res.status });
-  return text ? JSON.parse(text) : null;
+export const NOT_CONNECTED = 'Chưa kết nối GitHub/GitLab (chạy /rv:connect)';
+
+/**
+ * Gọi API bằng nguồn đăng nhập đầu tiên dùng được (xem auth.mjs). Nguồn bị 401 thì thử nguồn kế tiếp.
+ * withHeaders: trả { data, headers } thay vì data (connect cần đọc scope từ header).
+ */
+export async function apiRequest(ctx, method, path, body, { fetchImpl = globalThis.fetch, env, run, withHeaders = false } = {}) {
+  const remembered = rememberedCredential(ctx);
+  const candidates = remembered ? [remembered] : credentialCandidates(ctx, { env, run });
+  const tried = [];
+  for (const cand of candidates) {
+    const headers = { ...cand.headers, Accept: ctx.provider === 'github' ? 'application/vnd.github+json' : 'application/json' };
+    if (body !== undefined) headers['Content-Type'] = 'application/json';
+    const res = await fetchImpl(`${ctx.api}${path}`, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+    const text = await res.text();
+    if (res.status === 401 && !remembered) {
+      tried.push(`${cand.label}: HTTP 401`);
+      continue;
+    }
+    if (!res.ok) throw Object.assign(new Error(`${method} ${path} → HTTP ${res.status}: ${text.slice(0, 300)}`), { status: res.status, auth: cand.label });
+    rememberCredential(ctx, cand);
+    const data = text ? JSON.parse(text) : null;
+    return withHeaders ? { data, headers: res.headers, auth: { source: cand.source, label: cand.label } } : data;
+  }
+  throw Object.assign(new Error(tried.length ? `${NOT_CONNECTED}: không đăng nhập nào dùng được (${tried.join('; ')})` : NOT_CONNECTED), {
+    code: 'NO_TOKEN',
+    tried,
+  });
 }
 
 /** Chuẩn hoá metadata PR/MR về một dạng chung. */

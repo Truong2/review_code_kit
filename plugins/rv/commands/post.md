@@ -11,11 +11,10 @@ Script: `${CLAUDE_PLUGIN_ROOT}/skills/senior-review-standard/scripts/post-review
 
 `CI` = true chỉ khi biến môi trường `GITHUB_ACTIONS` hoặc `GITLAB_CI` là `true` **và** có cờ `--yes-ci`.
 
-1. **Token** (script đọc từ biến môi trường, không bao giờ in ra):
-   - GitHub: `GITHUB_TOKEN` hoặc `GH_TOKEN`, cần quyền ghi pull request.
-   - GitLab: `GITLAB_TOKEN`, Personal/Project Access Token scope `api`.
-
-   Thiếu token thì dừng và hướng dẫn tạo token, đặt biến môi trường. **Không** hỏi người dùng dán token vào chat, không ghi token vào file nào.
+1. **Kết nối:** ngoài CI, chạy `connect.mjs status --repo "<REPO_ROOT>"` (như `/rv:connect`).
+   - `can_post` là `false`, hoặc chưa kết nối: dừng, đưa lệnh trong `next` để người dùng tự chạy trong terminal.
+   - Trong CI: token lấy từ biến của pipeline (`GITHUB_TOKEN`, `RV_GITLAB_TOKEN`).
+   - Script không bao giờ in token. **Không** hỏi người dùng dán token vào chat, không ghi token vào file nào.
 2. Dry-run:
 
 ```bash

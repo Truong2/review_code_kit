@@ -33,7 +33,7 @@ Parse argument:
 Xác định `BASE_REF`:
 - Target là PR/MR: chạy `node "SCRIPTS/pr-source.mjs" fetch "<TARGET>" --repo "<REPO_ROOT>"`, lấy `local_base_ref` và `local_head_ref`.
   - Thông báo "Clone repo": dừng và hướng dẫn người dùng.
-  - `api_ok: false`: báo một dòng rằng thiếu token (`GITLAB_TOKEN` hoặc `GITHUB_TOKEN`), review vẫn chạy nhưng không có tiêu đề/mô tả PR, base lấy từ profile, chưa đăng được.
+  - `api_ok: false` vì chưa kết nối: báo một dòng "chưa kết nối GitHub/GitLab, chạy `/rv:connect`". Review vẫn chạy nhưng không có tiêu đề/mô tả PR, base lấy từ profile, chưa đăng được.
 - Ngược lại: `base_branch` trong profile.
 
 Rồi chạy:

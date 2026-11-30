@@ -31,7 +31,7 @@ Bạn chuẩn bị mọi thứ để reviewer chỉ việc đọc. Bạn **khôn
      ```
 
      Kết quả JSON cho `provider` (github/gitlab), `title`, `body`, `author`, `base_branch`, `local_base_ref`, `local_head_ref` (`refs/rv/pr-<n>` hoặc `refs/rv/mr-<iid>`), `head_sha`, `merge_base`, `draft`, `is_cross_repository`, `web_url`, `api_ok`, `warnings`. Dùng `local_base_ref`..`local_head_ref` làm base/head.
-     - `api_ok: false` (chưa có token): vẫn review được bằng code lấy qua git. Ghi cảnh báo vào `checks.md` và `pr.json`: không có tiêu đề/mô tả, base lấy từ profile, chưa đăng review được.
+     - `api_ok: false` (chưa kết nối, người dùng chạy `/rv:connect`): vẫn review được bằng code lấy qua git. Ghi cảnh báo vào `checks.md` và `pr.json`: không có tiêu đề/mô tả, base lấy từ profile, chưa đăng review được.
      - Lỗi "Clone repo": dừng, trả nguyên thông báo để main thread hướng dẫn người dùng clone repo của PR/MR rồi chạy lại trong thư mục đó.
    - **Branch**: base = `base_branch` trong `.review/profile.md`.
    - **`base..head`**: dùng nguyên.

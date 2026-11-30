@@ -39,11 +39,11 @@ Kit là một plugin Claude Code gồm bốn lớp. Mỗi lớp có một trách
 
 ```mermaid
 flowchart TB
-  U["Người dùng / CI"] -->|"/rv:init, /rv:pr, /rv:recheck, /rv:post, /rv:feedback, /rv:retro"| C
+  U["Người dùng / CI"] -->|"/rv:connect, /rv:init, /rv:pr, /rv:recheck, /rv:post, /rv:feedback, /rv:retro"| C
 
   subgraph C["Lớp 1: Commands (main thread điều phối)"]
     direction LR
-    C1["init"]; C2["pr"]; C3["recheck"]; C4["post"]; C5["feedback"]; C6["retro"]
+    C0["connect"]; C1["init"]; C2["pr"]; C3["recheck"]; C4["post"]; C5["feedback"]; C6["retro"]
   end
 
   C -->|"brief + RV_SKILL_DIR"| A
@@ -247,7 +247,7 @@ Nội dung `.run/` (cho người debug): `pr.json` (target, base/head, depth, tr
 `scripts/pr-source.mjs` lo phần lấy PR/MR. Script **không cần `gh` hay `glab`**: metadata lấy qua REST API, code lấy qua git remote sẵn có.
 
 - **Target:** link PR GitHub (Enterprise: khai host trong `RV_GITHUB_HOSTS`), link MR GitLab (gitlab.com hoặc tự host, group lồng nhau), `!iid`, `#số`. Provider tự nhận theo host (`github.com` → GitHub, host khác → GitLab), ép bằng `provider` trong profile.
-- **Token** chỉ đọc từ biến môi trường (`GITLAB_TOKEN` / CI `RV_GITLAB_TOKEN`, `GITHUB_TOKEN` / `GH_TOKEN`). Cách tạo: hướng dẫn mục 2. Chưa có token vẫn review được, base lấy từ `base_branch` của profile; chỉ thiếu tiêu đề/mô tả PR và không đăng được.
+- **Kết nối (`/rv:connect`, `scripts/connect.mjs` + `auth.mjs`):** provider và host lấy từ git remote. Đăng nhập tìm theo thứ tự: biến môi trường (`GITHUB_TOKEN`/`GH_TOKEN`, `GITLAB_TOKEN`, CI `RV_GITLAB_TOKEN`) → token kit đã lưu → `gh`/`glab` → **đăng nhập git của người dùng** cho đúng host (Git Credential Manager…). Nguồn bị 401 thì thử nguồn kế tiếp. Không có đăng nhập dùng được thì `connect.mjs login` (người dùng tự chạy trong terminal) mở trang tạo token đã điền sẵn quyền, nhận token ẩn, lưu vào kho credential của git dưới host giả `<host>.rv-review.invalid` để không đụng đăng nhập thật. Chưa kết nối vẫn review được, base lấy từ `base_branch` của profile; chỉ thiếu tiêu đề/mô tả PR và không đăng được.
 - **Code:** `git fetch` từ `pull/<n>/head` hoặc `merge-requests/<iid>/head` vào `refs/rv/pr-<n>` / `refs/rv/mr-<iid>`, nhánh base về `refs/remotes/<remote>/<base>`. URL remote đọc từ git config gốc, không qua `insteadOf`, để tránh lộ URL có chứa token.
 
 **Đăng review (`post-review.mjs`)**
@@ -270,7 +270,7 @@ Nội dung `.run/` (cho người debug): `pr.json` (target, base/head, depth, tr
 | Agent con tự đăng review | Hook chặn `post-review.mjs --post` và `curl` ghi API từ agent `rv-*`. Chỉ main thread đăng, sau khi người dùng xác nhận | `hooks/rv-hook.mjs`, `commands/post.md` |
 | Chạy code độc hại từ PR fork | `trust`: PR cross-repo hoặc tác giả ngoài `trusted_authors` thì không chạy build/test khi chưa được đồng ý. CI bỏ qua PR/MR từ fork | `rv-context`, template CI |
 | Prompt injection trong code/tài liệu | Nội dung PR và tài liệu là **dữ liệu**. Chỉ thị nhắm vào AI reviewer bị báo thành `SEC-12` | `SKILL.md` §4, eval `injection-in-diff` |
-| Lộ secret | Không chép secret vào output; token chỉ đọc từ biến môi trường, không in ra | `SKILL.md`, `pr-source.mjs` |
+| Lộ secret | Không chép secret vào output. Token chỉ nằm trong bộ nhớ của script, không in, không ghi file. Đăng nhập git chỉ được gửi tới đúng host đã lưu nó. Hook chặn agent tự chạy `git credential`, `gh auth token`, `connect.mjs login` (chống prompt injection lấy token) | `auth.mjs`, `hooks/rv-hook.mjs` |
 | Báo sai làm mất niềm tin | Verifier đọc lại code/tài liệu, loại phát hiện không tái hiện được; validator kiểm định dạng | `rv-verifier`, `validate-output.mjs` |
 
 **Hook:**
@@ -319,6 +319,7 @@ Trước khi chốt, `rv-verifier` tra `sources.mjs lookup <rule>` cho từng fi
 
 | Lệnh | Việc |
 |---|---|
+| `/rv:connect [--remote <tên>] [logout]` | Kết nối GitHub/GitLab theo git remote, dùng lại đăng nhập có sẵn, báo quyền đọc/đăng comment |
 | `/rv:init [--refresh] [--base <nhánh>] [--ci] [tài liệu thêm]` | Sinh/làm mới `.review/` từ nhánh base, kiểm kết nối GitHub/GitLab, `--ci` cài pipeline |
 | `/rv:pr <link PR/MR \| !iid \| #số \| branch \| base..head> [--mode team\|intern] [--score] [--depth quick\|standard\|deep] [--post] [--yes-ci]` | Review đầy đủ |
 | `/rv:recheck <report cũ> [branch \| link PR/MR \| !iid]` | Vòng sau: trạng thái lỗi cũ, lỗi mới khi sửa |
@@ -350,7 +351,7 @@ pr-review-kit/
   .claude-plugin/marketplace.json
   plugins/rv/
     .claude-plugin/plugin.json
-    commands/        init · pr · recheck · post · feedback · retro
+    commands/        connect · init · pr · recheck · post · feedback · retro
     agents/          rv-architect · rv-context · rv-spec · rv-correctness · rv-security · rv-design
                      rv-reviewer · rv-verifier · rv-retro-analyst
     hooks/           hooks.json · rv-hook.mjs
@@ -363,7 +364,7 @@ pr-review-kit/
       sources/       nguồn gốc của rule: sách clean code, docs FE/BE chính thức, OWASP, Google eng-practices (thẻ SRC-…)
       templates/     profile · project-context · report · inline-comments · recheck
                      github-action/ · gitlab-ci/
-      scripts/       pr-source · context-fingerprint · validate-output · check-lines
+      scripts/       connect · auth · pr-source · context-fingerprint · validate-output · check-lines
                      post-review · feedback · build-rules-index · ci-setup · run-dir · sources
   evals/             fixtures/ (be-mini, fe-mini) · <case>/ (sinh bởi build-cases.mjs)
                      run.mjs · scaffold-lib.mjs · golden/ · baselines/
@@ -392,7 +393,7 @@ pr-review-kit/
 ## 14. Giới hạn đã biết
 
 - **Cần bản clone local** của repo có PR/MR: kit cần code, `.review/` và lệnh kiểm tra của dự án. Link PR/MR của repo khác chỉ resolve được metadata.
-- **Không có token:** không biết nhánh đích thật của MR, nên dùng `base_branch` của profile. Với MR không merge vào nhánh mặc định, phải khai đúng base hoặc dùng token.
+- **Chưa kết nối:** không biết nhánh đích thật của MR, nên dùng `base_branch` của profile. Với MR không merge vào nhánh mặc định, phải khai đúng base hoặc dùng token.
 - **Lệnh kiểm tra chỉ chạy khi head đang được checkout.** Review MR qua `refs/rv/mr-<iid>` thì checks ghi "chưa chạy" kèm lệnh để tự chạy.
 - **Eval hành vi cần sandbox:** `claude plugin eval` không cấp Bash trên Windows, nên phải chạy trên Linux/macOS hoặc qua `evals.yml`. Golden chạy được trên Windows.
 - **GitLab multi-line comment:** discussion gắn ở dòng cuối của dải; suggestion vẫn thay đúng cả dải nhờ cú pháp `suggestion:-n+0`.

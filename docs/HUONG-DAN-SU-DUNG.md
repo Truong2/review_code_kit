@@ -1,12 +1,12 @@
 # Hướng dẫn sử dụng pr-review-kit (plugin `rv`): từ cài đặt đến review hằng ngày
 
-Tài liệu này đi theo đúng thứ tự bạn sẽ làm: cài kit, tạo token, khởi tạo cho repo dự án, review PR/MR, đăng comment, review lại sau khi sửa, cho kit học, rồi chạy tự động trên CI. Kiến trúc bên trong xem [README.md](../README.md).
+Tài liệu này đi theo đúng thứ tự bạn sẽ làm: cài kit, kết nối GitHub/GitLab, khởi tạo cho repo dự án, review PR/MR, đăng comment, review lại sau khi sửa, cho kit học, rồi chạy tự động trên CI. Kiến trúc bên trong xem [README.md](../README.md).
 
 Mục lục:
 
 0. [Chuẩn bị](#0-chuẩn-bị)
 1. [Cài kit vào Claude Code](#1-cài-kit-vào-claude-code)
-2. [Tạo token GitLab / GitHub](#2-tạo-token-gitlab--github)
+2. [Kết nối GitHub / GitLab](#2-kết-nối-github--gitlab)
 3. [Khởi tạo kit cho một repo dự án](#3-khởi-tạo-kit-cho-một-repo-dự-án)
 4. [Review một PR / MR](#4-review-một-pr--mr)
 5. [Đọc kết quả](#5-đọc-kết-quả)
@@ -27,7 +27,7 @@ Mục lục:
 | Git | `git --version` | Có quyền clone/fetch repo dự án |
 | Node.js ≥ 20 | `node --version` | Các script của kit chạy bằng Node, không cần cài thêm package |
 | Bản clone của repo dự án | `git remote -v` | Kit chạy **trong thư mục repo**, không review được repo chưa clone |
-| Token GitLab/GitHub | mục 2 | Chỉ cần khi muốn đọc tiêu đề/mô tả/base của MR hoặc đăng comment |
+| Kết nối GitHub/GitLab | `/rv:connect` (mục 2) | Thường tự dùng lại đăng nhập git; chỉ cần để đọc tiêu đề/mô tả/base của MR và đăng comment |
 
 Không cần cài `gh` hay `glab`.
 
@@ -73,68 +73,69 @@ claude plugin list            # phải thấy rv@pr-review-kit kèm version
 claude plugin details rv@pr-review-kit
 ```
 
-Mở một phiên Claude Code mới và gõ `/rv:`: phải hiện `rv:init`, `rv:pr`, `rv:recheck`, `rv:post`, `rv:feedback`, `rv:retro`.
+Mở một phiên Claude Code mới và gõ `/rv:`: phải hiện `rv:connect`, `rv:init`, `rv:pr`, `rv:recheck`, `rv:post`, `rv:feedback`, `rv:retro`.
 
 > **Người bảo trì kit** muốn thử bản đang sửa thì dùng đường dẫn thư mục thay cho tên repo: `claude plugin marketplace add "D:/path/to/pr-review-kit"`. Claude Code đọc thẳng thư mục đó; sửa xong, mở phiên mới là có hiệu lực.
 
 ---
 
-## 2. Tạo token GitLab / GitHub
+## 2. Kết nối GitHub / GitLab
 
-Token cho phép kit đọc tiêu đề, mô tả, nhánh đích của MR và đăng comment. **Không có token vẫn review được** (code lấy qua git), nhưng phải khai nhánh base trong profile và không đăng comment được.
+Kết nối cho phép kit đọc tiêu đề, mô tả, nhánh đích của PR/MR và đăng comment. **Chưa kết nối vẫn review được**: code lấy qua git, nhưng phải khai nhánh base trong profile, và chưa đăng comment được.
 
-> **Không dán token vào chat với Claude, không ghi token vào file trong repo.** Chỉ đặt token vào biến môi trường.
+### 2.1. Một lệnh
 
-### 2.1. GitLab (gitlab.com hoặc GitLab tự host)
+Mở Claude Code trong thư mục repo dự án và gõ:
 
-1. Đăng nhập GitLab → avatar → **Edit profile** → **Access tokens** (hoặc **Personal access tokens**).
-2. **Add new token**: đặt tên `rv-review`, chọn ngày hết hạn, chọn scope:
-   - `read_api`: chỉ review;
-   - `api`: review và đăng comment lên MR.
-3. **Create** rồi copy token. Token chỉ hiện một lần.
+```text
+/rv:connect
+```
 
-### 2.2. GitHub
+Kit tự làm các việc sau, bạn không cần cấu hình gì:
+1. Đọc git remote (`origin`) để biết repo nằm trên GitHub hay GitLab, kể cả GitLab tự host, và host nào.
+2. Tìm đăng nhập có sẵn trên máy, theo thứ tự:
+   1. biến môi trường (`GITHUB_TOKEN`, `GITLAB_TOKEN`);
+   2. token đã lưu ở mục 2.2;
+   3. `gh`/`glab` nếu có cài;
+   4. **đăng nhập git của bạn** cho đúng host đó: Git Credential Manager trên Windows, Keychain trên macOS…
+3. Gọi API để kiểm và báo kết quả, ví dụ: "Đã kết nối GitLab · @ban · nguồn: đăng nhập git · đọc PR/MR ✅ · đăng comment ✅".
 
-1. Settings → Developer settings → **Fine-grained tokens** → Generate new token.
-2. Repository access: chọn các repo cần review.
-3. Permissions: **Pull requests**: *Read-only* để review, *Read and write* để đăng. **Contents**: *Read-only*.
+Đã từng clone hoặc push repo qua **HTTPS** thì thường bước 4 đã đủ, không phải làm gì thêm. `/rv:init` và `/rv:pr` cũng tự kiểm kết nối này.
 
-### 2.3. Đặt biến môi trường
+### 2.2. Khi chưa có đăng nhập dùng được
 
-**Windows (PowerShell, lưu lâu dài cho user):**
+Trường hợp này xảy ra khi bạn clone bằng SSH, khi đăng nhập git là mật khẩu thay vì token, hoặc khi token thiếu quyền đăng comment. `/rv:connect` sẽ đưa một lệnh để bạn **tự chạy trong terminal** (PowerShell, Terminal), không chạy trong khung chat:
+
+```bash
+node "<thư mục kit>/plugins/rv/skills/senior-review-standard/scripts/connect.mjs" login --repo "<repo dự án>"
+```
+
+Lệnh này:
+1. mở trang tạo token trên GitLab/GitHub, đã điền sẵn tên `rv-review` và quyền cần thiết (GitLab `api`, GitHub `repo`); bạn chọn ngày hết hạn rồi bấm tạo;
+2. cho dán token vào terminal ở dạng ẩn, kiểm token đọc được repo;
+3. lưu token vào kho credential của git (mục `rv-review`, tách khỏi đăng nhập git thật của bạn), không ghi vào repo hay file nào.
+
+Lệnh đầy đủ (đúng đường dẫn trên máy bạn) do `/rv:connect` in ra. Gỡ token đã lưu: cùng lệnh với `logout` thay cho `login`.
+
+> **Không dán token vào chat với Claude.** Kit không bao giờ hỏi token trong chat. Trong lúc review, kit cũng chặn agent tự đọc credential.
+
+### 2.3. Tuỳ chọn: biến môi trường
+
+Biến môi trường được ưu tiên trước mọi nguồn khác. Dùng khi muốn chỉ định token khác, hoặc máy không có credential helper của git.
 
 ```powershell
-[Environment]::SetEnvironmentVariable("GITLAB_TOKEN", "<dán token>", "User")
-# GitHub:
-[Environment]::SetEnvironmentVariable("GITHUB_TOKEN", "<dán token>", "User")
+# Windows (lưu lâu dài cho user), xong đóng hẳn và mở lại VS Code/terminal
+[Environment]::SetEnvironmentVariable("GITLAB_TOKEN", "<token>", "User")
+[Environment]::SetEnvironmentVariable("GITHUB_TOKEN", "<token>", "User")
 ```
-
-Sau đó **đóng hẳn và mở lại** VS Code / terminal / Claude Code để biến có hiệu lực.
-
-**macOS / Linux:** thêm vào `~/.zshrc` hoặc `~/.bashrc`:
 
 ```bash
-export GITLAB_TOKEN="<dán token>"
-export GITHUB_TOKEN="<dán token>"
+# macOS / Linux: thêm vào ~/.zshrc hoặc ~/.bashrc
+export GITLAB_TOKEN="<token>"
+export GITHUB_TOKEN="<token>"
 ```
 
-### 2.4. Kiểm tra kết nối
-
-Cách dễ nhất: chạy `/rv:init` trong repo dự án (mục 3). Bước kiểm kết nối sẽ báo provider và tình trạng token.
-
-Muốn kiểm riêng thì chạy script của kit trong thư mục repo dự án. Kit cài từ marketplace nằm ở `~/.claude/plugins/marketplaces/pr-review-kit/`:
-
-```bash
-node ~/.claude/plugins/marketplaces/pr-review-kit/plugins/rv/skills/senior-review-standard/scripts/pr-source.mjs resolve "!1"
-```
-
-| Kết quả | Ý nghĩa |
-|---|---|
-| `"api_ok": true` và có `title`, `base_branch` | Token dùng được |
-| `"api_error": "Chưa có token GITLAB_TOKEN…"` | Chưa đặt biến, hoặc chưa mở lại terminal |
-| `HTTP 401` | Token sai hoặc hết hạn |
-| `HTTP 403` | Token thiếu scope, hoặc tài khoản không có quyền với repo |
-| `HTTP 404` | MR `!1` không tồn tại, hoặc token không thấy project |
+Muốn kit **không** dùng đăng nhập git của bạn thì đặt `RV_GIT_CREDENTIAL=off`.
 
 ---
 
@@ -171,7 +172,7 @@ Lệnh chạy vài phút. Agent `rv-architect` tạo worktree tạm của nhánh
 
 | Trường | Nên đặt | Ví dụ |
 |---|---|---|
-| `base_branch` | Nhánh PR thường merge vào. Kit dùng khi chưa có token | `main`, `develop` |
+| `base_branch` | Nhánh PR thường merge vào. Kit dùng khi chưa kết nối | `main`, `develop` |
 | `provider` | Để `auto`; chỉ đặt khi host GitHub Enterprise bị nhận nhầm | `auto` |
 | `mode_default` | `team` cho dự án thật, `intern` cho bài thực tập | `intern` |
 | `scoring` | `baseline` nếu có rubric riêng, ngược lại `default` | `baseline` |
@@ -271,7 +272,7 @@ Mã rule như `NEST-7`, `SPEC-2`, `PRJ-4` tra trong `references/` của kit ho�
 
 ## 6. Đăng review lên GitLab / GitHub
 
-Cần token có quyền ghi (GitLab scope `api`). Có hai cách:
+Cần kết nối có quyền đăng comment (`/rv:connect` báo "đăng comment ✅"). Có hai cách:
 
 ```text
 /rv:pr !3 --post                                             # review xong đăng luôn
@@ -280,7 +281,7 @@ Cần token có quyền ghi (GitLab scope `api`). Có hai cách:
 
 Quy trình đăng:
 1. **Chạy thử:** in số comment gắn được vào dòng, số comment phải chuyển vào phần tổng (dòng nằm ngoài diff), và cảnh báo nếu MR có commit mới sau lần review.
-2. **Hỏi xác nhận.** Comment sẽ hiện dưới tài khoản sở hữu token.
+2. **Hỏi xác nhận.** Comment sẽ hiện dưới tài khoản đang kết nối.
 3. **Đăng:**
    - **GitLab:** mỗi comment là một thread gắn đúng dòng; khối suggestion bấm *Apply suggestion* được; cộng một note tổng có kết luận.
    - **GitHub:** một review dạng *Comment* chứa comment theo dòng, cộng một comment tổng có kết luận.
@@ -345,7 +346,7 @@ Trên máy, trong repo dự án (đã làm mục 3):
 
 Kit sẽ:
 1. tạo file pipeline theo nơi đặt repo;
-2. hỏi rồi tạo 2 label công tắc `rv-auto-review` và `rv-intern` (cần token có quyền ghi);
+2. hỏi rồi tạo 2 label công tắc `rv-auto-review` và `rv-intern` (cần kết nối có quyền ghi);
 3. nhắc các biến cần khai.
 
 **GitLab** (gitlab.com hoặc tự host). Kit tạo `.gitlab/rv-review.gitlab-ci.yml`. Bạn làm tiếp:
@@ -399,11 +400,13 @@ Lưu ý:
 | Hiện tượng | Nguyên nhân | Cách xử lý |
 |---|---|---|
 | Gõ `/rv:` không thấy lệnh | Plugin chưa cài hoặc đang tắt | `claude plugin list`, rồi `claude plugin enable rv@pr-review-kit`. Mở phiên mới |
-| "Chưa có token GITLAB_TOKEN" | Chưa đặt biến, hoặc chưa mở lại terminal/VS Code | Mục 2.3, rồi đóng hẳn và mở lại |
-| `HTTP 401` / `403` khi gọi API | Token sai, hết hạn, hoặc thiếu scope | Tạo lại token; đăng comment cần scope `api` |
+| "Chưa kết nối GitHub/GitLab" | Không tìm thấy đăng nhập nào cho host của remote (clone bằng SSH, chưa từng đăng nhập HTTPS) | `/rv:connect`, rồi chạy lệnh `login` nó đưa trong terminal (mục 2.2) |
+| "API từ chối: … HTTP 401" | Đăng nhập git là mật khẩu (API không nhận) hoặc token đã hết hạn | Mục 2.2: tạo token mới bằng lệnh `login` |
+| Đọc được nhưng "đăng comment ❌" | Token thiếu quyền ghi (GitLab cần scope `api`, GitHub cần `repo`) | Mục 2.2 |
+| `HTTP 403`/`404` khi đọc project | Tài khoản đang kết nối không có quyền với repo | Kiểm `/rv:connect` đang dùng tài khoản nào (dòng "@…") |
 | "Clone repo rồi chạy lại" | Link MR thuộc repo khác với repo đang mở | `git clone` repo đó, mở Claude Code trong thư mục clone |
-| "Không biết nhánh base" | Không có token và profile chưa có `base_branch` | Đặt token, hoặc khai `base_branch` |
-| Report so sai base (diff gồm cả code cũ) | Không có token, `base_branch` khác nhánh đích thật của MR | Dùng token, hoặc review bằng `base..head` tường minh |
+| "Không biết nhánh base" | Chưa kết nối và profile chưa có `base_branch` | `/rv:connect`, hoặc khai `base_branch` |
+| Report so sai base (diff gồm cả code cũ) | Chưa kết nối, `base_branch` khác nhánh đích thật của MR | `/rv:connect`, hoặc review bằng `base..head` tường minh |
 | Báo context cũ và tự refresh mỗi lần | Nhánh base liên tục đổi tài liệu kiến trúc, hoặc đi trước quá 30 commit | Bình thường nếu base thay đổi nhiều. Commit `.review/` sau refresh |
 | `checks.md` ghi "chưa chạy" | Nhánh PR không được checkout, PR từ fork, hoặc lệnh cần DB/Docker | Checkout nhánh PR rồi chạy lại, hoặc tự chạy lệnh được gợi ý |
 | Validator `FAILED` sau 2 lần sửa | Output lệch định dạng | Xem lỗi trong câu trả lời; dữ liệu nằm ở `.review/pr/<branch>/.run/` |
